@@ -6,22 +6,22 @@ namespace Buzzfield.Editor
     /// <summary>
     /// The land around a garden, after the concept art: a low-poly meadow that stays flat under
     /// the garden and in front of it, rises into hills behind it and a little at the sides, with
-    /// round trees and pines, rocks, wildflowers and stepping stones up to the open front of the
-    /// fence. One mesh on the palette material, its tree and rock shadows baked in as darker
-    /// patches. The garden is 12 x 18 units around the origin and the camera looks at it from -Z,
-    /// so the front stays low and clear.
+    /// round trees and pines, rocks and wildflowers. One mesh on the palette material, its tree and
+    /// rock shadows baked in as darker patches. The garden ground is 32 x 48 units around the origin
+    /// and runs past the screen edges; the camera looks at it from -Z, so the land only shows
+    /// beyond its far edge.
     /// </summary>
     internal static class SceneryModels
     {
-        const float GardenHalfWidth = 6f;
-        const float GardenHalfDepth = 9f;
+        const float GardenHalfWidth = 16f;
+        const float GardenHalfDepth = 24f;
         /// <summary>Flat border around the garden before the land starts to rise.</summary>
         const float FlatMargin = 1.5f;
-        const float Cell = 2f;
-        const float MinX = -36f;
-        const float MaxX = 36f;
-        const float MinZ = -24f;
-        const float MaxZ = 64f;
+        public const float Cell = 2f;
+        const float MinX = -60f;
+        public const float MaxX = 60f;
+        const float MinZ = -40f;
+        const float MaxZ = 90f;
         /// <summary>Just under the garden ground, so its slab edge disappears in the meadow.</summary>
         const float GroundY = -0.03f;
         /// <summary>
@@ -41,7 +41,6 @@ namespace Buzzfield.Editor
             Trees(b, random, noise, taken);
             Rocks(b, random, noise, taken);
             Wildflowers(b, random, noise);
-            SteppingStones(b, random, noise);
             return b.ToMesh("Scenery");
         }
 
@@ -121,10 +120,10 @@ namespace Buzzfield.Editor
             const int count = 70;
             for (int tries = 0; tries < 3000 && taken.Count < count; tries++)
             {
-                float x = Range(random, -26f, 26f);
-                float z = Range(random, -14f, 46f);
-                // Clear of the fence, and the view in front of the garden stays open.
-                if (InGarden(x, z, 2.4f) || (z < -GardenHalfDepth - 1f && Mathf.Abs(x) < 11f))
+                float x = Range(random, -40f, 40f);
+                float z = Range(random, -28f, 70f);
+                // Off the garden ground, and the view in front of it stays open.
+                if (InGarden(x, z, 2.4f) || (z < -GardenHalfDepth - 1f && Mathf.Abs(x) < 21f))
                     continue;
                 var spot = new Vector2(x, z);
                 if (!Free(taken, spot, 2.3f))
@@ -185,8 +184,8 @@ namespace Buzzfield.Editor
             int placed = 0;
             for (int tries = 0; tries < 500 && placed < 14; tries++)
             {
-                float x = Range(random, -18f, 18f);
-                float z = Range(random, -13f, 30f);
+                float x = Range(random, -28f, 28f);
+                float z = Range(random, -28f, 45f);
                 var spot = new Vector2(x, z);
                 if (InGarden(x, z, 1.6f) || !Free(taken, spot, 1.5f))
                     continue;
@@ -207,25 +206,13 @@ namespace Buzzfield.Editor
             int placed = 0;
             for (int tries = 0; tries < 2000 && placed < 140; tries++)
             {
-                float x = Range(random, -16f, 16f);
-                float z = Range(random, -15f, 20f);
+                float x = Range(random, -26f, 26f);
+                float z = Range(random, -30f, 34f);
                 if (InGarden(x, z, 0.6f))
                     continue;
                 placed++;
                 b.Swatch = colours[random.Next(colours.Length)];
                 b.Blob(Ground(x, z, noise) + Vector3.up * 0.08f, new Vector3(0.08f, 0.05f, 0.08f), Quaternion.identity);
-            }
-        }
-
-        /// <summary>Flat stones from the near edge of the view up to the open front of the garden.</summary>
-        static void SteppingStones(LowPolyBuilder b, System.Random random, Vector2 noise)
-        {
-            for (float z = -GardenHalfDepth - 0.6f; z > -GardenHalfDepth - 9f; z -= 0.95f)
-            {
-                float x = Mathf.Sin(z * 0.45f) * 0.5f + Range(random, -0.12f, 0.12f);
-                b.Swatch = random.NextDouble() < 0.5 ? Palette.Rock : Palette.RockDark;
-                b.Blob(Ground(x, z, noise) + Vector3.up * 0.02f, new Vector3(0.34f, 0.06f, 0.27f),
-                    Quaternion.Euler(0f, Range(random, 0f, 180f), 0f), 0.15f);
             }
         }
     }

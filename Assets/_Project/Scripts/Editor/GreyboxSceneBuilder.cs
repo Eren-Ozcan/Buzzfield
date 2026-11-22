@@ -156,8 +156,9 @@ namespace Buzzfield.Editor
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = Haze;
-            RenderSettings.fogStartDistance = 45f;
-            RenderSettings.fogEndDistance = 110f;
+            // Past the far edge of the play area (the camera stands ~47 units off), so the flowers stay crisp.
+            RenderSettings.fogStartDistance = 70f;
+            RenderSettings.fogEndDistance = 140f;
         }
 
         static readonly Color Haze = new Color(0.7f, 0.85f, 0.93f);
@@ -296,7 +297,7 @@ namespace Buzzfield.Editor
                 SwipeCatcher = swipeCatcher, SwipeHint = swipeHint, BackButton = backButton,
                 Settings = settings, Goal = goal, Effects = effects, GiftOffer = giftOffer, DewBoostChip = dewBoostChip,
                 Daily = daily, Hive = hive,
-                TopHud = new[] { topBar, underBar }, BottomHud = new[] { (RectTransform)bottomBar.transform },
+                TopHud = new[] { topBar, underBar }, BottomHud = new[] { (RectTransform)bottomBar.transform, (RectTransform)rewardedBoost.transform },
             };
         }
 
