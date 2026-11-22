@@ -32,6 +32,10 @@ namespace Buzzfield.UI
         /// <summary>The active label per duration format, built once so the countdown allocates nothing.</summary>
         private readonly string[] activeFormats = new string[DurationFormats.Length];
         private string offerText;
+        private bool adPending;
+
+        /// <summary>The player tapped and the ad is on its way; the button says so.</summary>
+        public bool IsAdPending => adPending;
         private string multiplierText;
         private long shownSecondsLeft = -1;
         private bool? shownInteractable;
@@ -69,13 +73,13 @@ namespace Buzzfield.UI
                 return;
             // Rounded up so the label never reads 0s while the boost still runs.
             long secondsLeft = (long)Math.Ceiling(boosts.RewardedHoneySecondsLeft(utcNow()));
-            bool interactable = secondsLeft == 0 && canWatchAd();
+            bool interactable = !adPending && secondsLeft == 0 && canWatchAd();
             if (interactable != shownInteractable)
             {
                 shownInteractable = interactable;
                 button.interactable = interactable;
             }
-            if (secondsLeft == shownSecondsLeft)
+            if (adPending || secondsLeft == shownSecondsLeft)
                 return;
             bool wasActive = shownSecondsLeft > 0;
             shownSecondsLeft = secondsLeft;
@@ -107,9 +111,19 @@ namespace Buzzfield.UI
         {
             if (watchAd == null || !watchAd())
                 return;
-            // Blocks a second press until the ad's own state takes over next frame.
+            // Blocks a second press until the ad closes; meanwhile the button says it is on its way.
+            adPending = true;
             shownInteractable = false;
             button.interactable = false;
+            label.text = Strings.AdStarting;
+        }
+
+        /// <summary>The ad closed, rewarded or not: the button shows the offer or the running boost again.</summary>
+        public void AdFinished()
+        {
+            adPending = false;
+            shownSecondsLeft = -1;
+            shownInteractable = null;
         }
     }
 }

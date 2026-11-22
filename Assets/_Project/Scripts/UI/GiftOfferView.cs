@@ -120,6 +120,8 @@ namespace Buzzfield.UI
                 return;
             pending = true;
             button.interactable = false;
+            // Between the tap and the ad: the button says it is on its way.
+            label.text = Strings.AdStarting;
         }
 
         private void OnDestroy()

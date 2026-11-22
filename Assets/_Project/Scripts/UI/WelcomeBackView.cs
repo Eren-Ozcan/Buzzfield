@@ -29,6 +29,7 @@ namespace Buzzfield.UI
         private Func<bool> watchAd;
         private bool adOffered;
         private bool adPending;
+        private string adOfferText;
 
         public bool IsOpen => panel.activeSelf;
 
@@ -64,7 +65,8 @@ namespace Buzzfield.UI
         {
             canWatchAd = canWatch;
             watchAd = watch;
-            adLabel.text = string.Format(Strings.OfflineAdOfferFormat, adMultiplier.ToString("0.#"));
+            adOfferText = string.Format(Strings.OfflineAdOfferFormat, adMultiplier.ToString("0.#"));
+            adLabel.text = adOfferText;
         }
 
         /// <param name="gift">The one-time gift from the bees; zero hides its row.</param>
@@ -84,6 +86,7 @@ namespace Buzzfield.UI
                 capText.text = string.Format(Strings.OfflineCapFormat, TimeFormat.Duration(capSeconds));
             adOffered = watchAd != null;
             adPending = false;
+            adLabel.text = adOfferText;
             adButton.gameObject.SetActive(adOffered);
             panel.SetActive(true);
         }
@@ -92,6 +95,7 @@ namespace Buzzfield.UI
         public void AdFinished(bool rewarded, BigNumber totalHoney)
         {
             adPending = false;
+            adLabel.text = adOfferText;
             if (!rewarded)
                 return;
             adOffered = false;
@@ -125,6 +129,7 @@ namespace Buzzfield.UI
                 return;
             adPending = true;
             adButton.interactable = false;
+            adLabel.text = Strings.AdStarting;
         }
     }
 }
