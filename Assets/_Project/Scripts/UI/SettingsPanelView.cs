@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Buzzfield.UI
 {
     /// <summary>
-    /// The settings panel behind the gear: music, sound and vibration switches, the ad privacy
+    /// The settings panel behind the gear: music, sound, vibration and motion switches, the ad privacy
     /// choices where the law asks for them, restore purchases, the privacy policy and
     /// "Delete my data", which needs a second tap to go through. Switches change the
     /// <see cref="PlayerSettings"/> in place and report it; the game applies and saves them.
@@ -28,6 +28,8 @@ namespace Buzzfield.UI
         [SerializeField] private TMP_Text soundIcon;
         [SerializeField] private Button vibrationButton;
         [SerializeField] private TMP_Text vibrationLabel;
+        [SerializeField] private Button motionButton;
+        [SerializeField] private TMP_Text motionLabel;
         [SerializeField] private string musicOnGlyph;
         [SerializeField] private string musicOffGlyph;
         [SerializeField] private string soundOnGlyph;
@@ -80,6 +82,7 @@ namespace Buzzfield.UI
             AddListener(musicButton, ToggleMusic);
             AddListener(soundButton, ToggleSound);
             AddListener(vibrationButton, CycleVibration);
+            AddListener(motionButton, ToggleMotion);
             AddListener(privacyChoicesButton, ShowPrivacy);
             AddListener(restoreButton, Restore);
             AddListener(policyButton, OpenPolicy);
@@ -114,6 +117,7 @@ namespace Buzzfield.UI
             soundLabel.text = settings.soundOn ? Strings.SoundOn : Strings.SoundOff;
             soundIcon.text = settings.soundOn ? soundOnGlyph : soundOffGlyph;
             vibrationLabel.text = VibrationText(settings.vibration);
+            motionLabel.text = settings.reduceMotion ? Strings.MotionReduced : Strings.MotionFull;
             privacyChoicesButton.gameObject.SetActive(privacyRequired());
             restoreButton.interactable = store.IsReady && !store.IsPurchasing;
         }
@@ -138,6 +142,12 @@ namespace Buzzfield.UI
                 case VibrationMode.Important: settings.vibration = VibrationMode.Off; break;
                 default: settings.vibration = VibrationMode.All; break;
             }
+            Changed();
+        }
+
+        private void ToggleMotion()
+        {
+            settings.reduceMotion = !settings.reduceMotion;
             Changed();
         }
 
@@ -202,6 +212,7 @@ namespace Buzzfield.UI
             RemoveListener(musicButton, ToggleMusic);
             RemoveListener(soundButton, ToggleSound);
             RemoveListener(vibrationButton, CycleVibration);
+            RemoveListener(motionButton, ToggleMotion);
             RemoveListener(privacyChoicesButton, ShowPrivacy);
             RemoveListener(restoreButton, Restore);
             RemoveListener(policyButton, OpenPolicy);

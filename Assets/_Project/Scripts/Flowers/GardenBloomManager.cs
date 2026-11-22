@@ -175,10 +175,13 @@ namespace Buzzfield.Flowers
             }
         }
 
+        /// <summary>Confetti when the garden completes; off under the reduce motion setting.</summary>
+        public bool ConfettiOn { get; set; } = true;
+
         private void CompleteGarden()
         {
             IsComplete = true;
-            if (confetti != null)
+            if (confetti != null && ConfettiOn)
             {
                 confetti.Clear(true);
                 confetti.Play(true);
