@@ -133,6 +133,25 @@ namespace Buzzfield.Tests.PlayMode
         public IEnumerator FullSwarm_Report()
         {
             FillSwarm();
+            yield return Report("first garden");
+        }
+
+        /// <summary>The same numbers in the most crowded garden: a loop at the flower cap, every flower open.</summary>
+        [UnityTest]
+        public IEnumerator FullSwarm_CrowdedGarden_Report()
+        {
+            TestSave.Clear();
+            Assert.That(TestSave.Files().Save(new Buzzfield.Core.SaveData { gardenIndex = 20, movesMade = 20 }));
+            yield return SceneManager.LoadSceneAsync("Main", LoadSceneMode.Single);
+            yield return null;
+            game = UnityEngine.Object.FindAnyObjectByType<GameManager>();
+            game.DebugCompleteGarden();
+            FillSwarm();
+            yield return Report($"{game.Flowers.Flowers.Count} flowers");
+        }
+
+        IEnumerator Report(string label)
+        {
 
             var probe = new GameObject("AllocProbe");
             var start = probe.AddComponent<FrameStartProbe>();
@@ -197,7 +216,7 @@ namespace Buzzfield.Tests.PlayMode
             }
 
             string report = new StringBuilder()
-                .AppendLine($"Bees: {game.Bees.Count}, frames: {MeasuredFrames}, honey earned while measuring: {NumberFormat.Abbreviate(honeyEarned)}")
+                .AppendLine($"{label}: bees: {game.Bees.Count}, frames: {MeasuredFrames}, honey earned while measuring: {NumberFormat.Abbreviate(honeyEarned)}")
                 .AppendLine(renderers)
                 .AppendLine(Line("Managed heap growth over Update..LateUpdate (4 KB pages, bytes)", scriptBytes))
                 .AppendLine(Line("GC Allocated In Frame (profiler, whole frame, bytes)", frameBytes))
@@ -211,7 +230,7 @@ namespace Buzzfield.Tests.PlayMode
             Debug.Log("[Perf] " + report);
             string output = Environment.GetEnvironmentVariable("BZ_PERF_OUT");
             if (!string.IsNullOrEmpty(output))
-                File.WriteAllText(output, report);
+                File.AppendAllText(output, report + Environment.NewLine);
 
             Assert.That(game.Economy.Honey, Is.GreaterThan(honeyBefore), "Bees should keep depositing while measured.");
         }

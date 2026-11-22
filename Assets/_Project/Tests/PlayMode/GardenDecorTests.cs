@@ -32,7 +32,7 @@ namespace Buzzfield.Tests.PlayMode
             var decor = Object.FindAnyObjectByType<GardenDecorView>();
             Assert.That(decor, Is.Not.Null, "Every authored garden has decor.");
             Assert.That(decor.PieceCount, Is.GreaterThan(60));
-            Assert.That(decor.RendererCount, Is.LessThanOrEqualTo(4), "One renderer per decor material.");
+            Assert.That(decor.RendererCount, Is.LessThanOrEqualTo(6), "One renderer per decor material and tint.");
             Assert.That(decor.GetComponentsInChildren<MeshRenderer>().Length, Is.EqualTo(decor.RendererCount));
             yield return null;
         }

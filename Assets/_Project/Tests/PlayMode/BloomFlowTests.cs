@@ -77,7 +77,7 @@ namespace Buzzfield.Tests.PlayMode
         {
             Flower flower = FirstActive();
             var head = flower.View.HeadRenderer.sharedMaterial;
-            Color bloomed = flower.Type.BloomedColor;
+            Color bloomed = flower.Type.HeadTint;
             Assert.That(ColorDistance(head.GetColor("_BaseColor"), bloomed), Is.GreaterThan(0.1f), "Unbloomed head should be grey.");
 
             TestBloom.UntilBloomed(game, flower);
@@ -92,8 +92,8 @@ namespace Buzzfield.Tests.PlayMode
         {
             Texture2D tiles = Object.FindAnyObjectByType<GroundView>().Tiles;
             Assert.That(tiles, Is.Not.Null);
-            Assert.That(tiles.width, Is.EqualTo(12));
-            Assert.That(tiles.height, Is.EqualTo(18));
+            Assert.That(tiles.width, Is.EqualTo(32));
+            Assert.That(tiles.height, Is.EqualTo(48));
             Color cornerBefore = tiles.GetPixel(0, tiles.height - 1);
 
             Flower flower = FirstActive();
@@ -175,9 +175,9 @@ namespace Buzzfield.Tests.PlayMode
 
         static Vector2Int TileUnder(Flower flower, Texture2D tiles)
         {
-            // Garden 1: 12x18 ground centred on the origin, one tile per world unit.
-            int x = Mathf.Clamp(Mathf.FloorToInt(flower.GardenPosition.x + 6f), 0, tiles.width - 1);
-            int y = Mathf.Clamp(Mathf.FloorToInt(flower.GardenPosition.y + 9f), 0, tiles.height - 1);
+            // Garden 1: 32x48 ground centred on the origin, one tile per world unit.
+            int x = Mathf.Clamp(Mathf.FloorToInt(flower.GardenPosition.x + 16f), 0, tiles.width - 1);
+            int y = Mathf.Clamp(Mathf.FloorToInt(flower.GardenPosition.y + 24f), 0, tiles.height - 1);
             return new Vector2Int(x, y);
         }
 

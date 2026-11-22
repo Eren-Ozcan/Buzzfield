@@ -95,21 +95,32 @@ namespace Buzzfield.Tests.PlayMode
         [UnityTest]
         public IEnumerator PastLastGarden_RepeatsWithLoopBonus()
         {
-            for (int move = 0; move < 4; move++)
+            // Move until the last authored garden repeats once, then once more: the second repeat.
+            int lastFlowers = 0;
+            for (int move = 0; move < 12 && game.Prestige.LoopMultiplier <= 1.0; move++)
             {
-                BloomTo(game.Prestige.MoveUnlockBloom);
-                game.Economy.Grant(game.Prestige.MoveCost);
-                Assert.That(game.TryMoveQueen(), Is.True, $"Move {move + 1} failed.");
-                yield return null;
+                lastFlowers = game.Flowers.Flowers.Count;
+                yield return Move(move);
             }
+            Assert.That(game.Prestige.LoopMultiplier, Is.EqualTo(1.25).Within(1e-9), "first repeat");
+            int firstRepeat = game.Flowers.Flowers.Count;
+            yield return Move(99);
 
-            // Three authored gardens: index 4 is the second repeat of the last one.
-            Assert.That(game.Prestige.GardenIndex, Is.EqualTo(4));
             Assert.That(game.Prestige.LoopMultiplier, Is.EqualTo(1.5625).Within(1e-9));
+            Assert.That(firstRepeat, Is.GreaterThan(lastFlowers), "every loop grows the garden");
+            Assert.That(game.Flowers.Flowers.Count - firstRepeat, Is.EqualTo(firstRepeat - lastFlowers), "by the same number of flowers");
             GardenConfig last = game.Prestige.CurrentGarden;
             Assert.That(game.Prestige.MoveCost.ToDouble(), Is.EqualTo(last.MoveHoneyCost * 1.5625).Within(1e-3));
             Flower flower = game.Flowers.Flowers[0];
             Assert.That(flower.Value, Is.EqualTo(flower.Type.NectarValue * last.GardenValueMultiplier * 1.5625).Within(1e-3));
+        }
+
+        IEnumerator Move(int move)
+        {
+            BloomTo(game.Prestige.MoveUnlockBloom);
+            game.Economy.Grant(game.Prestige.MoveCost);
+            Assert.That(game.TryMoveQueen(), Is.True, $"Move {move + 1} failed.");
+            yield return null;
         }
 
         [UnityTest]

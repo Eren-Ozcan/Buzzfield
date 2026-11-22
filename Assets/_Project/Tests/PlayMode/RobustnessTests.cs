@@ -293,9 +293,13 @@ namespace Buzzfield.Tests.PlayMode
         [UnityTest]
         public IEnumerator RepeatedMovesAndPanels_LeaveNothingBehind()
         {
-            // Past the authored gardens, so every move from here spawns the same one.
-            for (int i = 0; i < 4; i++)
+            // Past the authored gardens and up to the flower cap, so every move from here spawns the same garden.
+            int flowers = -1;
+            for (int i = 0; i < 30 && game.Flowers.Flowers.Count != flowers; i++)
+            {
+                flowers = game.Flowers.Flowers.Count;
                 yield return MoveQueen();
+            }
             yield return OpenAndCloseEveryPanel(3);
             yield return Settle();
             Dictionary<string, int> before = CountObjects();
