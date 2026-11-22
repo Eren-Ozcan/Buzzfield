@@ -11,7 +11,9 @@ namespace Buzzfield.UI
     /// TextMeshPro SetText). The balance text
     /// is rebuilt at most once per frame after OnHoneyChanged; the rate is re-read on a
     /// slow timer because it also decays while nothing is deposited. The balance pops when it
-    /// grows, at most once per <see cref="UiFeedbackSettings.HoneyPopInterval"/>.
+    /// grows, at most once per <see cref="UiFeedbackSettings.HoneyPopInterval"/>. A lump (a goal, a
+    /// gift, Welcome back) counts up from the old balance instead of jumping, and the Dewdrops
+    /// balance always counts; <see cref="HoldCount"/> lets a counter wait for the icons flying to it.
     /// </summary>
     public sealed class HudView : MonoBehaviour
     {
@@ -40,6 +42,45 @@ namespace Buzzfield.UI
         private NumberLabel dewLabel;
         private long shownDew = -1;
         private bool dewDirty;
+
+        // Counting: the label shows countFrom..countTo eased over countSeconds, after countWait.
+        private bool counting;
+        private BigNumber countFrom;
+        private BigNumber countTo;
+        private float countTime;
+        private float countSeconds;
+        private float countWait;
+        private float holdNext;
+        private float holdSetAt;
+        private bool dewCounting;
+        private long dewFrom;
+        private long dewTo;
+        private float dewTime;
+        private float dewSeconds;
+        private float dewWait;
+        private float dewHoldNext;
+
+        /// <summary>The honey counter is counting up a lump.</summary>
+        public bool IsCountingHoney => counting;
+
+        /// <summary>The Dewdrops counter is counting up.</summary>
+        public bool IsCountingDew => dewCounting;
+
+        /// <summary>
+        /// The next gain of each counter waits <paramref name="seconds"/> before it counts, so it starts
+        /// when the first icons flying to it land. Call it with the grant, before the next frame.
+        /// </summary>
+        public void HoldCount(float seconds)
+        {
+            holdNext = Mathf.Max(holdNext, seconds);
+            dewHoldNext = Mathf.Max(dewHoldNext, seconds);
+            holdSetAt = Time.unscaledTime;
+        }
+
+        /// <summary>A hold only counts for the gain granted with it, not for one much later.</summary>
+        private const float HoldExpirySeconds = 0.5f;
+
+        private bool HoldFresh => Time.unscaledTime - holdSetAt < HoldExpirySeconds;
 
         public void Init(EconomyManager economyManager, EconomySettings settings, Tweener tweenRunner, UiFeedbackSettings feedbackSettings)
         {
@@ -76,22 +117,47 @@ namespace Buzzfield.UI
         {
             if (dewDirty && dew != null)
                 RefreshDew();
+            if (dewCounting)
+                TickDewCount(Time.unscaledDeltaTime);
             if (economy == null)
                 return;
-            popCooldown -= Time.unscaledDeltaTime;
+            float dt = Time.unscaledDeltaTime;
+            popCooldown -= dt;
             // Many deposits can land in one frame; the text is rebuilt once.
             if (honeyDirty)
             {
                 honeyDirty = false;
                 BigNumber honey = economy.Honey;
-                honeyLabel.ShowAbbreviated(honey);
-                if (honey > shownHoney && popCooldown <= 0f)
+                if (honey < shownHoney)
                 {
-                    popCooldown = feedback.HoneyPopInterval;
-                    tweener.Pop(honeyText.transform, feedback.HoneyPop, feedback.HoneyPopDuration);
+                    // Spending shows at once.
+                    counting = false;
+                    holdNext = 0f;
+                    honeyLabel.ShowAbbreviated(honey);
+                }
+                else if (counting)
+                {
+                    // More honey while it counts: it counts to the new total.
+                    countTo = honey;
+                }
+                else if (honey > shownHoney && IsLump(honey - shownHoney))
+                {
+                    StartCount(shownHoney, honey);
+                }
+                else
+                {
+                    holdNext = 0f;
+                    honeyLabel.ShowAbbreviated(honey);
+                    if (honey > shownHoney && popCooldown <= 0f)
+                    {
+                        popCooldown = feedback.HoneyPopInterval;
+                        tweener.Pop(honeyText.transform, feedback.HoneyPop, feedback.HoneyPopDuration);
+                    }
                 }
                 shownHoney = honey;
             }
+            if (counting)
+                TickCount(dt);
             refreshTimer -= Time.unscaledDeltaTime;
             if (refreshTimer > 0f)
                 return;
@@ -117,6 +183,55 @@ namespace Buzzfield.UI
             bloomText.SetText(Strings.BloomFormat, percent);
         }
 
+        /// <summary>A gain worth counting: several seconds of the current income at once.</summary>
+        private bool IsLump(BigNumber gain)
+        {
+            BigNumber threshold = shownRate * BigNumber.FromDouble(feedback.CountUpMinRateSeconds);
+            return gain > threshold;
+        }
+
+        private void StartCount(BigNumber from, BigNumber to)
+        {
+            counting = true;
+            countFrom = from;
+            countTo = to;
+            countTime = 0f;
+            countWait = HoldFresh ? holdNext : 0f;
+            holdNext = 0f;
+            double share = to.IsZero ? 1.0 : ((to - from) / to).ToDouble();
+            countSeconds = FeelMath.CountUpSeconds(share, feedback.CountUpMinSeconds, feedback.CountUpMaxSeconds);
+            if (countWait <= 0f)
+                PopHoney();
+        }
+
+        private void PopHoney()
+        {
+            popCooldown = feedback.HoneyPopInterval;
+            tweener.Pop(honeyText.transform, feedback.HoneyPop, feedback.HoneyPopDuration);
+        }
+
+        private void TickCount(float dt)
+        {
+            if (countWait > 0f)
+            {
+                countWait -= dt;
+                if (countWait <= 0f)
+                    PopHoney();
+                return;
+            }
+            countTime += dt;
+            float t = countTime / countSeconds;
+            if (t >= 1f)
+            {
+                counting = false;
+                honeyLabel.ShowAbbreviated(countTo);
+                PopHoney();
+                return;
+            }
+            float eased = FeelMath.CountUpEase(t);
+            honeyLabel.ShowAbbreviated(countFrom + (countTo - countFrom) * BigNumber.FromDouble(eased));
+        }
+
         private void MarkHoneyDirty(BigNumber _) => honeyDirty = true;
 
         private void MarkDewDirty() => dewDirty = true;
@@ -134,8 +249,51 @@ namespace Buzzfield.UI
             long balance = dew.Balance;
             if (balance == shownDew)
                 return;
+            if (shownDew >= 0 && balance > shownDew && show)
+            {
+                // Dewdrops are rare: every gain counts up, from what the counter shows now.
+                dewFrom = dewCounting ? ShownDewNow() : shownDew;
+                dewTo = balance;
+                if (!dewCounting)
+                {
+                    dewWait = HoldFresh ? dewHoldNext : 0f;
+                    dewTime = 0f;
+                }
+                dewCounting = true;
+                dewHoldNext = 0f;
+                dewSeconds = FeelMath.CountUpSeconds((double)(dewTo - dewFrom) / dewTo, feedback.CountUpMinSeconds, feedback.CountUpMaxSeconds);
+            }
+            else
+            {
+                dewCounting = false;
+                dewHoldNext = 0f;
+                dewLabel.ShowAbbreviated(BigNumber.FromDouble(balance));
+            }
             shownDew = balance;
-            dewLabel.ShowAbbreviated(BigNumber.FromDouble(balance));
+        }
+
+        private long ShownDewNow()
+        {
+            float t = dewSeconds > 0f ? Mathf.Clamp01(dewTime / dewSeconds) : 1f;
+            return dewFrom + (long)System.Math.Round((dewTo - dewFrom) * FeelMath.CountUpEase(t));
+        }
+
+        private void TickDewCount(float dt)
+        {
+            if (dewWait > 0f)
+            {
+                dewWait -= dt;
+                return;
+            }
+            dewTime += dt;
+            if (dewTime >= dewSeconds)
+            {
+                dewCounting = false;
+                dewLabel.ShowAbbreviated(BigNumber.FromDouble(dewTo));
+                tweener.Pop(dewText.transform, feedback.HoneyPop, feedback.HoneyPopDuration);
+                return;
+            }
+            dewLabel.ShowAbbreviated(BigNumber.FromDouble(ShownDewNow()));
         }
 
         private void ShowRate(BigNumber rate)
