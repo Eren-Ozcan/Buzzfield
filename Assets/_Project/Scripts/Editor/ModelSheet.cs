@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -47,6 +48,21 @@ namespace Buzzfield.Editor
                 ("FlowerPatch_Daisy", new Vector3(-0.2f, 0f, 0f), 30f, 1f),
                 ("FlowerPatch_Lavender", new Vector3(1.4f, 0f, 0f), 60f, 1f),
                 ("FlowerPatch_Orchid", new Vector3(3f, 0f, 0f), 10f, 1f));
+            // Every flower kind in every look: one row per kind, as they stand in the garden.
+            string[][] kinds =
+            {
+                new[] { "Daisy", "Daisy_Yellow", "Daisy_Pink" },
+                new[] { "Lavender", "Lavender_White", "Lavender_Pink" },
+                new[] { "Orchid", "Orchid_Purple", "Orchid_White" },
+                new[] { "Tulip", "Tulip_Yellow", "Tulip_Pink" },
+                new[] { "Poppy", "Poppy_Orange", "Poppy_White" },
+                new[] { "Sunflower", "Sunflower_Red" },
+            };
+            var flowers = new List<(string, Vector3, float, float)>();
+            for (int row = 0; row < kinds.Length; row++)
+            for (int look = 0; look < kinds[row].Length; look++)
+                flowers.Add(($"FlowerPatch_{kinds[row][look]}", new Vector3(-3.2f + row * 1.28f, 0f, -0.9f + look * 1.3f), 20f + look * 40f, 1f));
+            RenderSheet(Path.Combine(directory, "models_flowers.png"), 1800, 900, new Vector3(0f, 3.6f, -6.2f), 0.4f, flowers.ToArray());
             // The butterfly with the Dewdrops pouch hanging where the game puts it, and the Dewdrop crystal.
             RenderSheet(Path.Combine(directory, "models_visitors.png"), 1200, 600, new Vector3(0f, 1.3f, -3f), 0.5f,
                 ("Butterfly", new Vector3(-0.5f, 0.75f, 0f), 200f, 1f),
