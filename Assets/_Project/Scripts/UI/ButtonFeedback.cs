@@ -1,3 +1,4 @@
+using System;
 using Buzzfield.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,7 +8,8 @@ namespace Buzzfield.UI
 {
     /// <summary>
     /// Press feel for one button: shrinks a little while held, springs back on release and
-    /// wiggles when tapped while it cannot be used (for example not enough honey). Views call
+    /// wiggles when tapped while it cannot be used (for example not enough honey), with the reason
+    /// its view gives (<see cref="SetRefusalReason"/>) shown over it. Views call
     /// <see cref="Confirm"/> or <see cref="Reject"/> when the action behind the tap succeeds or fails.
     /// A button drawn smaller than <see cref="UiFeedbackSettings.MinTapSize"/> takes taps in a
     /// margin around it (its graphic's raycast padding), so it looks the same but is easy to hit.
@@ -21,6 +23,7 @@ namespace Buzzfield.UI
         private IUiCues cues;
         private bool pressed;
         private bool interactableAtPress;
+        private Func<string> refusalReason;
 
         /// <param name="uiCues">Sound and vibration for presses; optional.</param>
         public void Init(Tweener tweenRunner, UiFeedbackSettings feedbackSettings, IUiCues uiCues = null)
@@ -30,6 +33,9 @@ namespace Buzzfield.UI
             cues = uiCues;
             FitTouchArea();
         }
+
+        /// <summary>Why a press is refused right now ("Need 1.2K more honey"); null or empty shows no text.</summary>
+        public void SetRefusalReason(Func<string> reason) => refusalReason = reason;
 
         // Layout rows and stretched buttons change size with the screen.
         private void OnRectTransformDimensionsChange() => FitTouchArea();
@@ -80,7 +86,7 @@ namespace Buzzfield.UI
         /// <summary>The action was refused: a short wiggle.</summary>
         public void Reject()
         {
-            cues?.Refused();
+            cues?.Refused((RectTransform)transform, refusalReason?.Invoke());
             tweener?.Wiggle(transform, settings.ShakeDegrees, settings.ShakeCycles, settings.ShakeDuration);
         }
 

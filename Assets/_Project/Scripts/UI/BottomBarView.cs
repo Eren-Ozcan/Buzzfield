@@ -40,11 +40,43 @@ namespace Buzzfield.UI
             speedButton.Init(Strings.UpgradeSpeed, () => upgrades.TryBuySpeed());
             evolveButton.Init(Strings.UpgradeEvolve, () => upgrades.TryEvolve());
             honeyValueButton.Init(Strings.UpgradeHoneyValue, () => upgrades.TryBuyHoneyValue());
+            addBeeButton.SetRefusalReason(() => bees.IsAtCap ? Strings.HiveFullReason : NeedHoney(upgrades.AddBeeCost));
+            speedButton.SetRefusalReason(() => upgrades.SpeedMaxed ? Strings.MaxedReason : NeedHoney(upgrades.SpeedCost));
+            evolveButton.SetRefusalReason(() => upgrades.EvolveAvailable ? NeedHoney(upgrades.EvolveCost) : Strings.EvolveNeedsBeesReason);
+            honeyValueButton.SetRefusalReason(() => upgrades.HoneyValueMaxed ? Strings.MaxedReason : NeedHoney(upgrades.HoneyValueCost));
 
             economy.OnHoneyChanged += HandleHoneyChanged;
             upgrades.OnUpgradesChanged += MarkTextsDirty;
             bees.OnBeesChanged += MarkTextsDirty;
             MarkTextsDirty();
+        }
+
+        /// <summary>"Need 1.2K more honey", or null when the balance covers the cost.</summary>
+        private string NeedHoney(BigNumber cost)
+        {
+            BigNumber missing = cost - economy.Honey;
+            return missing > BigNumber.Zero ? string.Format(Strings.NeedHoneyFormat, NumberFormat.Abbreviate(missing)) : null;
+        }
+
+        /// <summary>
+        /// The card the player can pay for now that is most worth a nudge: an Evolve, then a new bee,
+        /// then the cheaper of the two levels. Null when none is affordable.
+        /// </summary>
+        public RectTransform AffordableCard()
+        {
+            if (upgrades == null)
+                return null;
+            if (upgrades.CanEvolve)
+                return CardOf(UpgradeCard.Evolve);
+            if (upgrades.CanAddBee)
+                return CardOf(UpgradeCard.AddBee);
+            bool speed = upgrades.CanBuySpeed;
+            bool value = upgrades.CanBuyHoneyValue;
+            if (speed && value)
+                return CardOf(upgrades.SpeedCost <= upgrades.HoneyValueCost ? UpgradeCard.Speed : UpgradeCard.HoneyValue);
+            if (speed)
+                return CardOf(UpgradeCard.Speed);
+            return value ? CardOf(UpgradeCard.HoneyValue) : null;
         }
 
         /// <summary>The card of <paramref name="card"/>, for effects around it.</summary>

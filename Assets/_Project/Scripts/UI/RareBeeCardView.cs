@@ -71,6 +71,9 @@ namespace Buzzfield.UI
             buyButton.onClick.AddListener(HandleClick);
         }
 
+        /// <summary>Why a tap is refused right now; shown over the button.</summary>
+        public void SetRefusalReason(Func<string> reason) => feedback.SetRefusalReason(reason);
+
         /// <summary>Unchanged texts are skipped so the mesh is not rebuilt.</summary>
         public void Show(State state, string level, string body, string cost)
         {

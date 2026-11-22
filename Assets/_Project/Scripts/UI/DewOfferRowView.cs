@@ -23,6 +23,7 @@ namespace Buzzfield.UI
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private TMP_Text bodyText;
         [SerializeField] private Button buyButton;
+        [SerializeField] private ButtonFeedback feedback;
         [SerializeField] private Image buyImage;
         [SerializeField] private TMP_Text costText;
         [Tooltip("Crystal icon beside the cost; hidden while asking for the second tap.")]
@@ -64,6 +65,13 @@ namespace Buzzfield.UI
             confirmLabel = confirmText;
             press = onPress;
             shownState = null;
+        }
+
+        /// <summary>Why a tap is refused right now; shown over the button.</summary>
+        public void SetRefusalReason(Func<string> reason)
+        {
+            if (feedback != null)
+                feedback.SetRefusalReason(reason);
         }
 
         /// <summary>Body text that changes while the shop is open (a time skip's honey).</summary>

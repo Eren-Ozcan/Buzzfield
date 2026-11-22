@@ -60,6 +60,9 @@ namespace Buzzfield.UI
         private bool shownReady;
 
         public bool IsOpen => panel.activeSelf;
+
+        /// <summary>The Queen button in the top bar, for the "show me" hint.</summary>
+        public RectTransform OpenButton => (RectTransform)openButton.transform;
         public bool IsConfirming => confirm.activeSelf;
 
         public IReadOnlyList<QueenAbilityRowView> AbilityRows => abilityRows;
@@ -91,6 +94,8 @@ namespace Buzzfield.UI
                 {
                     QueenAbility ability = queen.Abilities[row.AbilityIndex];
                     row.Init(AbilityName(ability), AbilityBody(ability), queen.TryBuy);
+                    int index = row.AbilityIndex;
+                    row.SetRefusalReason(() => JellyReason(index));
                 }
             }
 
@@ -220,6 +225,17 @@ namespace Buzzfield.UI
                     maxed ? Strings.Max : string.Format(Strings.AbilityCostFormat, NumberFormat.Abbreviate(queen.AbilityCost(index))),
                     queen.CanBuy(index), maxed);
             }
+        }
+
+        /// <summary>Why an ability row refuses a tap: maxed, or how much Royal Jelly is missing.</summary>
+        private string JellyReason(int index)
+        {
+            if (queen == null || index < 0 || index >= queen.AbilityCount)
+                return null;
+            if (queen.IsMaxed(index))
+                return Strings.MaxedReason;
+            BigNumber missing = queen.AbilityCost(index) - prestige.RoyalJelly;
+            return missing > BigNumber.Zero ? string.Format(Strings.NeedJellyFormat, NumberFormat.Abbreviate(missing)) : null;
         }
 
         private static string AbilityName(QueenAbility ability)

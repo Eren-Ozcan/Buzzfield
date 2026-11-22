@@ -71,6 +71,8 @@ namespace Buzzfield.UI
                 DewOffer offer = offers[row.OfferIndex];
                 row.Init(Title(offer), offer.kind == DewOfferKind.HoneyBoost ? Strings.HoneyBoostBody : string.Empty,
                     offer.cost, Strings.ConfirmSpend, Press);
+                long cost = offer.cost;
+                row.SetRefusalReason(() => dew.Balance < cost ? string.Format(Strings.NeedDewFormat, cost - dew.Balance) : null);
             }
             shownUnlocked = null;
             CancelConfirm();

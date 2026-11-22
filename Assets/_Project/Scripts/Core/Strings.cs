@@ -109,6 +109,8 @@ namespace Buzzfield.Core
         public const string VibrationAll = "Vibration: On";
         public const string VibrationImportant = "Vibration: Big moments";
         public const string VibrationOff = "Vibration: Off";
+        public const string MotionFull = "Motion: Full";
+        public const string MotionReduced = "Motion: Reduced";
         public const string PrivacyChoices = "Ad privacy choices";
         public const string PrivacyPolicy = "Privacy Policy";
         public const string DeleteData = "Delete my data";
@@ -191,6 +193,27 @@ namespace Buzzfield.Core
         public const string BeeCountFormat = "{0}/{1} bees";
         public const string Max = "MAX";
         public const string EvolveNeedsBees = "Need 3";
+
+        /// <summary>Why a tap was refused, shown over the button for a moment.</summary>
+        public const string NeedHoneyFormat = "Need {0} more honey";
+        public const string NeedJellyFormat = "Need {0} more Royal Jelly";
+        public const string NeedDewFormat = "Need {0} more Dewdrops";
+        public const string HiveFullReason = "The hive is full";
+        public const string EvolveNeedsBeesReason = "Needs 3 bees of one kind";
+        public const string MaxedReason = "Already at max";
+        /// <summary>On a rewarded ad button between the tap and the ad.</summary>
+        public const string AdStarting = "Starting ad...";
+
+        /// <summary>The big moment banners.</summary>
+        public const string QueenMovedTitle = "The Queen moved!";
+        public const string QueenMovedFormat = "+{0} Royal Jelly, on to Garden {1}";
+        public const string RareBeeJoinedBody = "It flies with your bees from now on.";
+
+        /// <summary>"Show me" hints, the first time a feature can be used.</summary>
+        public const string TutorialUpgrade = "Spend honey here to grow your hive";
+        public const string TutorialEvolve = "Merge 3 bees into a stronger one";
+        public const string TutorialHive = "Rare bees are waiting in the hive";
+        public const string TutorialQueen = "The Queen can move to a new garden";
         public const string TierCountFormat = "{0}{1}";
         public const string TierCountSeparator = "  ";
 

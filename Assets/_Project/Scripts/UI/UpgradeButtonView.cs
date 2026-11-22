@@ -39,6 +39,9 @@ namespace Buzzfield.UI
             button.onClick.AddListener(HandleClick);
         }
 
+        /// <summary>Why a tap is refused right now; shown over the button.</summary>
+        public void SetRefusalReason(Func<string> reason) => feedback.SetRefusalReason(reason);
+
         /// <summary>Changes the texts; unchanged values are skipped so the mesh is not rebuilt.</summary>
         public void SetTexts(string detail, string cost)
         {
