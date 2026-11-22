@@ -71,8 +71,9 @@ namespace Buzzfield.Flowers
                 scenery.name = "Scenery";
             }
 
-            // The camera frames the garden only; the scenery is what shows around it.
-            var bounds = new Bounds(new Vector3(0f, ViewHeight * 0.5f, 0f), new Vector3(size.x, ViewHeight, size.y));
+            // The camera frames the play area; the ground and decor run on past the screen edges.
+            Vector2 view = garden.ViewSize;
+            var bounds = new Bounds(new Vector3(0f, ViewHeight * 0.5f, 0f), new Vector3(view.x, ViewHeight, view.y));
             return new GardenInstance(root, hive, ground, decor, scenery, bounds);
         }
     }

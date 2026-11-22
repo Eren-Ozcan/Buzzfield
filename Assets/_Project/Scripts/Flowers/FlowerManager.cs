@@ -6,7 +6,7 @@ namespace Buzzfield.Flowers
 {
     /// <summary>
     /// Spawns the flowers of a garden, regenerates their nectar in one loop and hands out
-    /// targets to bees. A plain list scan is enough: a garden stays under ~60 flowers.
+    /// targets to bees. A plain list scan is enough for the few hundred flowers of the most crowded garden.
     /// </summary>
     public sealed class FlowerManager : MonoBehaviour
     {
@@ -40,8 +40,9 @@ namespace Buzzfield.Flowers
                 }
 
                 Quaternion turn = Quaternion.Euler(0f, i * SlotTurnDegrees, 0f);
-                FlowerView view = Instantiate(slot.type.Prefab, GardenConfig.ToWorld(slot.position), turn, flowerRoot);
+                FlowerView view = Instantiate(slot.type.PrefabFor(i), GardenConfig.ToWorld(slot.position), turn, flowerRoot);
                 view.name = $"{slot.type.name}_{i:00}";
+                view.transform.localScale *= garden.FlowerScale;
                 // Sprout slots stay hidden until the bloom system activates them.
                 view.gameObject.SetActive(slot.startsActive);
                 flowers.Add(new Flower(i, slot.type, view, slot.position, valueMultiplier, slot.startsActive));
