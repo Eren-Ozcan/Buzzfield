@@ -101,10 +101,18 @@ namespace Buzzfield.Tests.EditMode
         [Test]
         public void Haptics_FollowTheSetting()
         {
-            Assert.That(HapticRules.Plays(VibrationMode.Off, true), Is.False);
-            Assert.That(HapticRules.Plays(VibrationMode.Important, false), Is.False);
-            Assert.That(HapticRules.Plays(VibrationMode.Important, true), Is.True);
-            Assert.That(HapticRules.Plays(VibrationMode.All, false), Is.True);
+            Assert.That(HapticRules.Plays(VibrationMode.Off, HapticStrength.Heavy), Is.False);
+            Assert.That(HapticRules.Plays(VibrationMode.Important, HapticStrength.Light), Is.False);
+            Assert.That(HapticRules.Plays(VibrationMode.Important, HapticStrength.Medium), Is.True);
+            Assert.That(HapticRules.Plays(VibrationMode.Important, HapticStrength.Heavy), Is.True);
+            Assert.That(HapticRules.Plays(VibrationMode.All, HapticStrength.Light), Is.True);
+        }
+
+        [Test]
+        public void Haptics_None_NeverPlays()
+        {
+            Assert.That(HapticRules.Plays(VibrationMode.All, HapticStrength.None), Is.False);
+            Assert.That(HapticRules.Plays(VibrationMode.Important, HapticStrength.None), Is.False);
         }
     }
 }

@@ -4,16 +4,19 @@ using UnityEngine;
 namespace Buzzfield.Platform
 {
     /// <summary>
-    /// Short vibrations through Android's Vibrator: a light tick or a firmer pulse. Phones below
-    /// Android 8 (no VibrationEffect) only get Unity's fixed buzz for important moments, which
-    /// also makes Unity add the VIBRATE permission to the manifest. Any failure turns it off.
+    /// Short vibrations through Android's Vibrator: a light tick, a medium pulse or a heavy one, each
+    /// longer and stronger than the last. Phones below Android 8 (no VibrationEffect) only get Unity's
+    /// fixed buzz for medium and heavy moments, which also makes Unity add the VIBRATE permission to
+    /// the manifest. Any failure turns it off.
     /// </summary>
     public sealed class AndroidHaptics : IHapticService
     {
-        private const long TickMs = 12;
-        private const int TickAmplitude = 60;
-        private const long ImportantMs = 40;
-        private const int ImportantAmplitude = 190;
+        private const long LightMs = 12;
+        private const int LightAmplitude = 60;
+        private const long MediumMs = 30;
+        private const int MediumAmplitude = 150;
+        private const long HeavyMs = 55;
+        private const int HeavyAmplitude = 255;
         private const int OneShotApi = 26;
 
         private bool broken;
@@ -22,9 +25,9 @@ namespace Buzzfield.Platform
         private int sdk = -1;
 #endif
 
-        public void Pulse(bool important)
+        public void Pulse(HapticStrength strength)
         {
-            if (broken)
+            if (broken || strength == HapticStrength.None)
                 return;
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
@@ -36,7 +39,7 @@ namespace Buzzfield.Platform
                 }
                 if (sdk < OneShotApi)
                 {
-                    if (important)
+                    if (strength >= HapticStrength.Medium)
                         Handheld.Vibrate();
                     return;
                 }
@@ -48,7 +51,7 @@ namespace Buzzfield.Platform
                 }
                 using (var effects = new AndroidJavaClass("android.os.VibrationEffect"))
                 using (AndroidJavaObject effect = effects.CallStatic<AndroidJavaObject>("createOneShot",
-                           important ? ImportantMs : TickMs, important ? ImportantAmplitude : TickAmplitude))
+                           Milliseconds(strength), Amplitude(strength)))
                     vibrator?.Call("vibrate", effect);
             }
             catch (AndroidJavaException e)
@@ -58,5 +61,11 @@ namespace Buzzfield.Platform
             }
 #endif
         }
+
+        private static long Milliseconds(HapticStrength strength) =>
+            strength == HapticStrength.Heavy ? HeavyMs : strength == HapticStrength.Medium ? MediumMs : LightMs;
+
+        private static int Amplitude(HapticStrength strength) =>
+            strength == HapticStrength.Heavy ? HeavyAmplitude : strength == HapticStrength.Medium ? MediumAmplitude : LightAmplitude;
     }
 }
