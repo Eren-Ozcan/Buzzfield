@@ -2,6 +2,7 @@ using Buzzfield.Audio;
 using Buzzfield.Core;
 using Buzzfield.Economy;
 using Buzzfield.Flowers;
+using Buzzfield.Game;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,7 +10,8 @@ namespace Buzzfield.Editor
 {
     /// <summary>
     /// Default data for the game's feel: the swipe trail, the butterfly and its sparkles, the goal
-    /// chain and the sound library (clips linked from Assets/_Project/Audio by file name).
+    /// chain, the sound library (clips linked from Assets/_Project/Audio by file name) and the feel
+    /// table (every moment's tier, sound and vibration).
     /// </summary>
     public static partial class DefaultDataCreator
     {
@@ -185,6 +187,83 @@ namespace Buzzfield.Editor
                 return root;
             });
             EditorAssets.LoadOrCreate<DewSettings>($"{Data}/Settings/DewSettings.asset", _ => { });
+        }
+
+        // ---- Feel table ----
+
+        /// <summary>Per tier: vibration and sparkles. Frequent moments get the lighter tiers.</summary>
+        static readonly (FeelTier tier, HapticStrength haptic, bool sparkle, int sparkles)[] FeelTiers =
+        {
+            (FeelTier.Micro, HapticStrength.Light, false, 0),
+            (FeelTier.Small, HapticStrength.Light, true, 8),
+            (FeelTier.Big, HapticStrength.Medium, true, 10),
+            (FeelTier.Epic, HapticStrength.Heavy, true, 16),
+        };
+
+        /// <summary>Every moment: its tier and its sound (none where the sound plays elsewhere).</summary>
+        static readonly (FeelEvent feelEvent, FeelTier tier, Sfx? sound)[] FeelEvents =
+        {
+            (FeelEvent.Refused, FeelTier.Micro, Sfx.UiRefused),
+            // The shake's note climbs (SoundManager.PlayClimb), so it is played by the shake itself.
+            (FeelEvent.Shake, FeelTier.Micro, null),
+            (FeelEvent.UpgradeBought, FeelTier.Small, Sfx.UpgradeBuy),
+            (FeelEvent.BeeAdded, FeelTier.Small, Sfx.BeeSpawn),
+            // Evolve sounds when the merge lands (BeeEvolved), not when it is paid for.
+            (FeelEvent.EvolvePaid, FeelTier.Small, null),
+            (FeelEvent.BeeEvolved, FeelTier.Small, Sfx.BeeEvolve),
+            (FeelEvent.AbilityBought, FeelTier.Small, Sfx.AbilityBuy),
+            (FeelEvent.GoalClaimed, FeelTier.Big, Sfx.GoalClaim),
+            (FeelEvent.GardenCompleted, FeelTier.Epic, Sfx.GardenComplete),
+            (FeelEvent.QueenMoved, FeelTier.Epic, Sfx.QueenMove),
+            (FeelEvent.RareBeeJoined, FeelTier.Epic, Sfx.BeeSpawn),
+            (FeelEvent.RareBeeLevelled, FeelTier.Big, Sfx.AbilityBuy),
+            (FeelEvent.ButterflyCaught, FeelTier.Big, Sfx.ButterflyCatch),
+            (FeelEvent.PouchCaught, FeelTier.Big, Sfx.ButterflyCatch),
+            (FeelEvent.PouchOpened, FeelTier.Big, Sfx.Reward),
+            (FeelEvent.AdReward, FeelTier.Big, Sfx.Reward),
+            (FeelEvent.StorePurchase, FeelTier.Big, Sfx.PurchaseSuccess),
+            (FeelEvent.DewTimeSkip, FeelTier.Big, Sfx.HoneyCollect),
+            (FeelEvent.DewBoost, FeelTier.Big, Sfx.PurchaseSuccess),
+            // The Dewdrops chime plays with the crystals (EarnDew).
+            (FeelEvent.DailyClaimed, FeelTier.Big, null),
+            (FeelEvent.WelcomeBackCollected, FeelTier.Big, Sfx.HoneyCollect),
+        };
+
+        /// <summary>The feel table; moments added later are filled in on an older table, rows already there are kept.</summary>
+        static void CreateFeel()
+        {
+            FeelSettings settings = EditorAssets.LoadOrCreate<FeelSettings>($"{Data}/Settings/FeelSettings.asset", s =>
+            {
+                var tiers = new object[FeelTiers.Length];
+                for (int i = 0; i < FeelTiers.Length; i++)
+                {
+                    var t = FeelTiers[i];
+                    tiers[i] = new (string, object)[] { ("tier", t.tier), ("haptic", t.haptic), ("sparkle", t.sparkle), ("sparkles", t.sparkles) };
+                }
+                EditorAssets.SetList(s, "tiers", tiers);
+                EditorAssets.SetList(s, "events");
+            });
+
+            var so = new SerializedObject(settings);
+            SerializedProperty events = so.FindProperty("events");
+            int added = 0;
+            foreach (var row in FeelEvents)
+            {
+                if (settings.Has(row.feelEvent))
+                    continue;
+                events.arraySize++;
+                SerializedProperty element = events.GetArrayElementAtIndex(events.arraySize - 1);
+                EditorAssets.Assign(element.FindPropertyRelative("feelEvent"), row.feelEvent);
+                EditorAssets.Assign(element.FindPropertyRelative("tier"), row.tier);
+                EditorAssets.Assign(element.FindPropertyRelative("hasSound"), row.sound.HasValue);
+                EditorAssets.Assign(element.FindPropertyRelative("sound"), row.sound ?? Sfx.UiTap);
+                added++;
+            }
+            if (added == 0)
+                return;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(settings);
+            Debug.Log($"Feel table: {added} moments added");
         }
 
         // ---- Sound ----

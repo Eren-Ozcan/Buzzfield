@@ -66,12 +66,13 @@ namespace Buzzfield.Editor
             var visitorSettings = Load<VisitorSettings>("Flowers/VisitorSettings");
             var dewSettings = Load<DewSettings>("Settings/DewSettings");
             var rareBeeSettings = Load<RareBeeSettings>("Bees/RareBeeSettings");
+            var feelSettings = Load<FeelSettings>("Settings/FeelSettings");
             if (gameSettings == null || economySettings == null || beeSettings == null || prestigeSettings == null
                 || bloomSettings == null || pollenSettings == null || addBee == null || speed == null || honeyValue == null
                 || boostSettings == null || offlineSettings == null || adSettings == null || storeCatalog == null
                 || feedbackSettings == null || queenSettings == null || postProfile == null
                 || soundLibrary == null || goalSettings == null || visitorSettings == null || dewSettings == null
-                || rareBeeSettings == null)
+                || rareBeeSettings == null || feelSettings == null)
             {
                 Debug.LogError("Default data is missing. Run Buzzfield > Create Default Data first.");
                 return;
@@ -108,6 +109,7 @@ namespace Buzzfield.Editor
                 ("visitorSettings", visitorSettings), ("giftOffer", ui.GiftOffer),
                 ("settingsPanel", ui.Settings), ("dewSettings", dewSettings), ("dewBoostChip", ui.DewBoostChip),
                 ("dailyPanel", ui.Daily), ("rareBeeSettings", rareBeeSettings), ("hivePanel", ui.Hive),
+                ("feelSettings", feelSettings), ("celebration", ui.Celebration), ("guide", ui.Guide), ("attentionGlow", ui.AttentionGlow),
                 ("cameraFitter", fitter), ("worldRoot", world));
 
             EditorAssets.EnsureFolder(System.IO.Path.GetDirectoryName(EditorAssets.ScenePath));
@@ -194,6 +196,9 @@ namespace Buzzfield.Editor
             public DewBoostChipView DewBoostChip;
             public DailyPanelView Daily;
             public HivePanelView Hive;
+            public CelebrationView Celebration;
+            public GuideView Guide;
+            public AttentionGlowView AttentionGlow;
         }
 
         // ---- Interface theme (colours in UiTheme, art from UiAssets) ----
@@ -274,11 +279,14 @@ namespace Buzzfield.Editor
             GoalView goal = CreateGoal(root, underBar);
             GardenCompleteView gardenComplete = CreateGardenComplete(root);
             BottomBarView bottomBar = CreateBottomBar(root);
+            AttentionGlowView attentionGlow = CreateAttentionGlow((RectTransform)bottomBar.transform);
             SwipeHintView swipeHint = CreateSwipeHint(root);
             RewardedBoostView rewardedBoost = CreateRewardedBoost(root);
             GiftOfferView giftOffer = CreateGiftOffer(root);
             DewBoostChipView dewBoostChip = CreateDewBoostChip(root);
             (GameObject dailyBadge, Button dailyBadgeButton) = CreateDailyBadge(root);
+            // The "show me" dim goes under the effects, so a reason or flying honey still shows on top.
+            GuideView guide = CreateGuide(root);
             // Over the HUD and the bottom bar, under the panels.
             UiEffectsView effects = CreateEffects(root, honeyPill, (RectTransform)dewPill.transform);
             // Modals last so they draw over the HUD and the bottom bar; the quit dialog on top.
@@ -288,6 +296,8 @@ namespace Buzzfield.Editor
             DailyPanelView daily = CreateDailyPanel(root, dailyBadge, dailyBadgeButton);
             HivePanelView hive = CreateHivePanel(root, hiveButton, hiveOpenButton, hiveBadge, rareBeeSettings);
             WelcomeBackView welcomeBack = CreateWelcomeBack(root);
+            // Over the panels: a new rare bee is celebrated while the hive panel is open.
+            CelebrationView celebration = CreateCelebration(root);
             BackButtonHandler backButton = CreateQuitDialog(root, queenPanel, welcomeBack, shopPanel, settings, daily, hive);
             return new CanvasViews
             {
@@ -296,7 +306,7 @@ namespace Buzzfield.Editor
                 WelcomeBack = welcomeBack, RewardedBoost = rewardedBoost, ShopPanel = shopPanel,
                 SwipeCatcher = swipeCatcher, SwipeHint = swipeHint, BackButton = backButton,
                 Settings = settings, Goal = goal, Effects = effects, GiftOffer = giftOffer, DewBoostChip = dewBoostChip,
-                Daily = daily, Hive = hive,
+                Daily = daily, Hive = hive, Celebration = celebration, Guide = guide, AttentionGlow = attentionGlow,
                 TopHud = new[] { topBar, underBar }, BottomHud = new[] { (RectTransform)bottomBar.transform, (RectTransform)rewardedBoost.transform },
             };
         }

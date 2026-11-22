@@ -182,11 +182,13 @@ namespace Buzzfield.Editor
         const int Drops = 12;
         const int DewDrops = 10;
         const int Sparks = 16;
+        const int Notes = 2;
 
         /// <summary>
         /// Pools for the effects: rising "+honey" numbers in the outlined font, honey drops that fly
         /// to <paramref name="honeyTarget"/>, Dewdrop crystals that fly to <paramref name="dewTarget"/>,
-        /// and star sparkles. All hidden until used; none take touches.
+        /// star sparkles, the reasons over refused buttons and the prize that shakes before it opens.
+        /// All hidden until used; none take touches.
         /// </summary>
         static UiEffectsView CreateEffects(Transform root, RectTransform honeyTarget, RectTransform dewTarget)
         {
@@ -240,30 +242,56 @@ namespace Buzzfield.Editor
                 sparks[i] = rect;
             }
 
+            var notes = new TMP_Text[Notes];
+            for (int i = 0; i < notes.Length; i++)
+            {
+                TMP_Text note = CreateText($"Note{i}", layer, Vector2.zero, 70f, 42f, FontStyles.Normal, UiTheme.TextLight);
+                var rect = (RectTransform)note.transform;
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+                rect.pivot = new Vector2(0.5f, 0.5f);
+                rect.sizeDelta = new Vector2(680f, 70f);
+                note.fontSharedMaterial = outlinedText;
+                note.textWrappingMode = TextWrappingModes.NoWrap;
+                AutoSize(note, 26f);
+                note.text = Strings.NeedHoneyFormat;
+                note.gameObject.SetActive(false);
+                notes[i] = note;
+            }
+
+            TMP_Text reveal = CreateIcon("Reveal", layer, UiTheme.IconGift, 150f, UiTheme.Honey);
+            var revealRect = (RectTransform)reveal.transform;
+            revealRect.anchorMin = revealRect.anchorMax = new Vector2(0.5f, 0.5f);
+            reveal.gameObject.SetActive(false);
+
             var view = layer.gameObject.AddComponent<UiEffectsView>();
             EditorAssets.Set(view, ("layer", layer), ("floatTexts", texts), ("drops", drops), ("sparks", sparks), ("honeyTarget", honeyTarget),
-                ("dewDrops", dewDrops), ("dewTarget", dewTarget));
+                ("dewDrops", dewDrops), ("dewTarget", dewTarget), ("notes", notes), ("reveal", reveal),
+                ("giftGlyph", UiTheme.IconGift), ("beeGlyph", UiTheme.IconBee));
             return view;
         }
 
         const float SettingsRowHeight = 112f;
         const float SettingsRowSpacing = 14f;
+        const int SettingsRows = 7;
+        /// <summary>How far everything under the rows moved down when the seventh (Motion) row came in.</summary>
+        const float SettingsRowStep = SettingsRowHeight + SettingsRowSpacing;
 
         /// <summary>
         /// Modal settings panel: a list of rows (a hidden row leaves no gap), the status line,
         /// "Delete my data" with its second-tap confirmation and "Keep my progress", the version
-        /// and Close. 1420 px tall so it fits a 4:3 tablet at the reference scaling.
+        /// and Close. 1546 px tall so it still fits a 4:3 tablet at the reference scaling (the Queen
+        /// panel is taller).
         /// </summary>
         static SettingsPanelView CreateSettingsPanel(Transform root, Button openButton)
         {
-            RectTransform panel = CreateModal("SettingsPanel", root, new Vector2(900f, 1420f), UiTheme.Wood, out RectTransform window);
+            RectTransform panel = CreateModal("SettingsPanel", root, new Vector2(900f, 1546f), UiTheme.Wood, out RectTransform window);
             CreateTitle(window, Strings.SettingsTitle);
 
             RectTransform list = CreateRect("Rows", window);
             list.anchorMin = new Vector2(0f, 1f);
             list.anchorMax = new Vector2(1f, 1f);
             list.pivot = new Vector2(0.5f, 1f);
-            list.sizeDelta = new Vector2(-100f, 6 * SettingsRowHeight + 5 * SettingsRowSpacing);
+            list.sizeDelta = new Vector2(-100f, SettingsRows * SettingsRowHeight + (SettingsRows - 1) * SettingsRowSpacing);
             list.anchoredPosition = new Vector2(0f, -166f);
             var layout = list.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = SettingsRowSpacing;
@@ -275,23 +303,24 @@ namespace Buzzfield.Editor
             (Button music, TMP_Text musicLabel, TMP_Text musicIcon) = CreateSettingsRow(list, "Music", UiTheme.IconMusic, Strings.MusicOn);
             (Button sound, TMP_Text soundLabel, TMP_Text soundIcon) = CreateSettingsRow(list, "Sound", UiTheme.IconSound, Strings.SoundOn);
             (Button vibration, TMP_Text vibrationLabel, _) = CreateSettingsRow(list, "Vibration", UiTheme.IconTouch, Strings.VibrationAll);
+            (Button motion, TMP_Text motionLabel, _) = CreateSettingsRow(list, "Motion", UiTheme.IconSparkle, Strings.MotionFull);
             (Button privacy, _, _) = CreateSettingsRow(list, "PrivacyChoices", UiTheme.IconPrivacy, Strings.PrivacyChoices);
             (Button restore, _, _) = CreateSettingsRow(list, "Restore", UiTheme.IconRestore, Strings.RestorePurchases);
             (Button policy, _, _) = CreateSettingsRow(list, "PrivacyPolicy", UiTheme.IconInfo, Strings.PrivacyPolicy);
             privacy.gameObject.SetActive(false);
 
-            TMP_Text status = CreateText("StatusText", window, new Vector2(0f, -918f), 50f, 34f, FontStyles.Italic, UiTheme.TextSoft);
+            TMP_Text status = CreateText("StatusText", window, new Vector2(0f, -918f - SettingsRowStep), 50f, 34f, FontStyles.Italic, UiTheme.TextSoft);
             status.text = string.Empty;
 
-            (Button delete, _, TMP_Text deleteLabel) = CreateButton("DeleteButton", window, new Vector2(0f, -976f), new Vector2(700f, 124f), UiTheme.Alert, UiTheme.TextLight);
+            (Button delete, _, TMP_Text deleteLabel) = CreateButton("DeleteButton", window, new Vector2(0f, -976f - SettingsRowStep), new Vector2(700f, 124f), UiTheme.Alert, UiTheme.TextLight);
             deleteLabel.fontSizeMax = 36f;
             deleteLabel.text = Strings.DeleteData;
-            (Button keep, _, TMP_Text keepLabel) = CreateButton("KeepButton", window, new Vector2(0f, -1112f), new Vector2(520f, 104f), UiTheme.Good);
+            (Button keep, _, TMP_Text keepLabel) = CreateButton("KeepButton", window, new Vector2(0f, -1112f - SettingsRowStep), new Vector2(520f, 104f), UiTheme.Good);
             keepLabel.text = Strings.KeepProgress;
             keep.gameObject.SetActive(false);
 
-            TMP_Text version = CreateText("VersionText", window, new Vector2(0f, -1228f), 40f, 28f, FontStyles.Normal, UiTheme.TextSoft);
-            (Button close, _, TMP_Text closeLabel) = CreateButton("CloseButton", window, new Vector2(0f, -1284f), new Vector2(360f, 110f), UiTheme.Neutral);
+            TMP_Text version = CreateText("VersionText", window, new Vector2(0f, -1228f - SettingsRowStep), 40f, 28f, FontStyles.Normal, UiTheme.TextSoft);
+            (Button close, _, TMP_Text closeLabel) = CreateButton("CloseButton", window, new Vector2(0f, -1284f - SettingsRowStep), new Vector2(360f, 110f), UiTheme.Neutral);
             closeLabel.text = Strings.Close;
 
             // On the always-active root, like the other panel views, so it can open the hidden panel.
@@ -300,6 +329,7 @@ namespace Buzzfield.Editor
                 ("musicButton", music), ("musicLabel", musicLabel), ("musicIcon", musicIcon),
                 ("soundButton", sound), ("soundLabel", soundLabel), ("soundIcon", soundIcon),
                 ("vibrationButton", vibration), ("vibrationLabel", vibrationLabel),
+                ("motionButton", motion), ("motionLabel", motionLabel),
                 ("musicOnGlyph", UiTheme.IconMusic), ("musicOffGlyph", UiTheme.IconMusicOff),
                 ("soundOnGlyph", UiTheme.IconSound), ("soundOffGlyph", UiTheme.IconSoundOff),
                 ("privacyChoicesButton", privacy), ("restoreButton", restore), ("policyButton", policy), ("statusText", status),

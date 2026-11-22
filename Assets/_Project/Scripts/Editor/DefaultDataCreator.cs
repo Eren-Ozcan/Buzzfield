@@ -59,6 +59,7 @@ namespace Buzzfield.Editor
             CreateDew(materials);
             CreateGoals();
             CreateSound();
+            CreateFeel();
 
             CreateEconomy(gardens);
             CreateUpgrades();

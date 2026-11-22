@@ -273,7 +273,7 @@ namespace Buzzfield.Editor
 
             var view = row.gameObject.AddComponent<DewOfferRowView>();
             EditorAssets.Set(view, ("offerIndex", index), ("titleText", title), ("bodyText", body),
-                ("buyButton", buy), ("buyImage", buyImage), ("costText", cost), ("costIcon", icon.gameObject), ("costInset", costInset),
+                ("buyButton", buy), ("feedback", AddButtonFeedback(buy)), ("buyImage", buyImage), ("costText", cost), ("costIcon", icon.gameObject), ("costInset", costInset),
                 ("buyColor", UiTheme.Dew), ("confirmColor", UiTheme.Good), ("disabledColor", UiTheme.Disabled));
             return view;
         }
