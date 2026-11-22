@@ -7,6 +7,7 @@ namespace Buzzfield.Core
     /// A fixed slot array and no per-frame allocations; the game calls <see cref="Tick"/> once
     /// per frame. Each target has at most one scale tween and one rotation tween; a new tween
     /// on the same channel continues from the current value, so the rest pose never drifts.
+    /// <see cref="MotionScale"/> shrinks every movement for the reduce motion setting.
     /// </summary>
     public sealed class Tweener
     {
@@ -41,6 +42,15 @@ namespace Buzzfield.Core
 
         public int ActiveCount => count;
 
+        /// <summary>
+        /// 1 for full motion; below 1 (the reduce motion setting) every pop, press and wiggle moves
+        /// that much less and things appear at full size instead of growing in.
+        /// </summary>
+        public float MotionScale { get; set; } = 1f;
+
+        /// <summary>The player asked for less motion.</summary>
+        public bool ReducedMotion => MotionScale < 1f;
+
         /// <summary>Scale bump of <paramref name="amount"/> (0.2 = +20% at the peak); also releases a hold.</summary>
         public void Pop(Transform target, float amount, float duration)
         {
@@ -49,7 +59,7 @@ namespace Buzzfield.Core
                 return;
             ref Slot slot = ref slots[index];
             Start(ref slot, Kind.Pop, duration);
-            slot.Amount = amount;
+            slot.Amount = amount * MotionScale;
         }
 
         /// <summary>Grows the target from zero to its rest scale, overshooting by <paramref name="amount"/>.</summary>
@@ -58,6 +68,13 @@ namespace Buzzfield.Core
             int index = ScaleSlot(target);
             if (index < 0)
                 return;
+            if (ReducedMotion)
+            {
+                // No growing in: it is simply there.
+                target.localScale = slots[index].BaseScale;
+                RemoveAt(index);
+                return;
+            }
             ref Slot slot = ref slots[index];
             slot.Current = 0f;
             Start(ref slot, Kind.Pop, duration);
@@ -74,7 +91,7 @@ namespace Buzzfield.Core
                 return;
             ref Slot slot = ref slots[index];
             Start(ref slot, Kind.Hold, duration);
-            slot.Amount = factor;
+            slot.Amount = 1f - (1f - factor) * MotionScale;
         }
 
         /// <summary>Rotates around the local z axis by up to <paramref name="degrees"/>, fading out over <paramref name="duration"/>.</summary>
@@ -92,7 +109,7 @@ namespace Buzzfield.Core
             slot.Kind = Kind.Wiggle;
             slot.Time = 0f;
             slot.Duration = duration;
-            slot.Amount = degrees;
+            slot.Amount = degrees * MotionScale;
             slot.Cycles = cycles;
         }
 
