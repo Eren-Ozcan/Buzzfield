@@ -33,9 +33,29 @@ string lives in `Buzzfield.Core.Strings`.
     a clip is silent; `PlayedCount` lets tests check triggers. Clips are linked by file name
     (`docs/audio.md`) from `Assets/_Project/Audio/{Music,Ambience,SFX}/` by `SoundClipLinker`
     (on import, Create Default Data, *Buzzfield > Audio > Link Clips*), which also sets import
-    settings. Vibration: `IHapticService` (`AndroidHaptics` in Platform, silent elsewhere), filtered
-    by `VibrationMode`. `UiEffectsView` draws rising "+honey" numbers, honey drops flying to the
-    counter and purchase sparkles from fixed pools. Buttons send tap/refused cues through `IUiCues`.
+    settings. Vibration: `IHapticService` (`AndroidHaptics` in Platform, silent elsewhere) in three
+    strengths (`HapticStrength` light/medium/heavy), filtered by `VibrationMode` ("big moments" lets
+    medium and heavy through). Every player-facing moment is a `FeelEvent` played through
+    `GameManager.Feel(...)`: the feel table (`FeelSettings.asset`, filled by Create Default Data) gives
+    it a tier (micro, small, big, epic) and a sound, and each tier its vibration and sparkles; change
+    feel there, not in code (a new moment: an enum member at the end, a row in
+    `DefaultDataCreator.FeelEvents`). Epic moments (Queen move, a new rare bee) also get the
+    `CelebrationView` banner over the panels; a prize (the pouch, a new rare bee) shakes before it opens
+    (`FeelAfterReveal`, longer and with more sparkles the rarer it is), paid and saved before the show.
+    `UiEffectsView` draws rising "+honey" numbers, honey drops flying to the counter, sparkles, the
+    reason over a refused button and the reveal from fixed pools; `HudView` counts lumps up (and every
+    Dewdrop gain), with `HoldCount` so counting starts as the drops land. Buttons send tap/refused cues
+    through `IUiCues`; a refused tap shows its view's reason (`ButtonFeedback.SetRefusalReason`).
+    Interface feel numbers (press, pops, counting, pulse, idle nudge, reveal, reduce motion) live in
+    `UiFeedbackSettings`. The reduce motion setting (`PlayerSettings.reduceMotion`) scales every tween
+    (`Tweener.MotionScale`) and stops breathing, wiggles, sparkles, confetti and the reveal shake.
+  - Guiding the eye (`GameManager.Guide.cs`): one thing pulses at a time (`AttentionRules`: "show me"
+    hint, swipe hint, claimable goal, then an affordable upgrade after `idleHintSeconds` without a
+    touch, drawn by `AttentionGlowView` behind the card). "Show me" hints (`GuideView`: dim with a hole,
+    tapping hand, one line; never takes a touch) point at the first affordable upgrade, the first
+    Evolve, the first Queen move and the hive the first time each can be used, and are marked seen
+    (`Tutorial` bits in `SaveData.tutorialsDone`) when the player uses the feature; a hint the player
+    plays past steps aside after `guideSeconds` and comes back when they pause.
   - Goal chain (`GameManager.Goals.cs`): one goal at a time on the pill under the top bar
     (`GoalView`), from `GoalSettings` (kind, target, honey reward in seconds of the offline rate,
     Dewdrops); after the authored chain `endlessGoals` take turns, each counting from the moment it
@@ -130,7 +150,7 @@ string lives in `Buzzfield.Core.Strings`.
   - `UI/`: every `Button` gets a `ButtonFeedback` (press scale, wiggle when refused), set up by
     the scene builder and initialised by `GameManager`; feel lives in `UiFeedbackSettings`.
     Per-frame number labels go through `NumberLabel` (no string allocations).
-    `SettingsPanelView` (gear under the Queen button): music, sound, vibration, ad privacy choices,
+    `SettingsPanelView` (gear under the Queen button): music, sound, vibration, motion, ad privacy choices,
     restore purchases, privacy policy (`GameSettings.privacyPolicyUrl`) and "Delete my data" (second
     tap confirms; deletes the save and the device's analytics data, then reloads as a new game).
     Settings live in `SaveData.settings`.
