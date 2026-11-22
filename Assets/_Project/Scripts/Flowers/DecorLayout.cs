@@ -14,15 +14,14 @@ namespace Buzzfield.Flowers
     }
 
     /// <summary>
-    /// Where a garden's decor goes: the fence along the left, right and back edges, then every
-    /// scatter of <see cref="GardenDecor"/> at random spots clear of the flower slots, the hive
-    /// and each other. The same garden always gets the same layout (seeded by its config).
+    /// Where a garden's decor goes: every scatter of <see cref="GardenDecor"/> in clumps at random
+    /// spots clear of the flower slots, the hive and each other, inside pieces anywhere on the ground
+    /// and border pieces in a band just outside the play area. The same garden always gets the same
+    /// layout (seeded by its config).
     /// </summary>
     public static class DecorLayout
     {
         const int TriesPerPiece = 12;
-        /// <summary>Extra random depth of a border piece inward from <see cref="GardenDecor.BorderInset"/>.</summary>
-        const float BorderDepth = 0.6f;
 
         public static List<DecorPiece> Place(GardenConfig garden)
         {
@@ -32,7 +31,16 @@ namespace Buzzfield.Flowers
                 return pieces;
 
             Vector2 half = garden.GroundSize * 0.5f;
-            PlaceFence(decor, half, pieces);
+            Vector2 view = garden.ViewSize * 0.5f;
+
+            if (decor.HiveBase != null)
+                pieces.Add(new DecorPiece
+                {
+                    Prefab = decor.HiveBase,
+                    Position = GardenConfig.ToWorld(garden.HivePosition),
+                    Rotation = Quaternion.Euler(0f, garden.DecorSeed * 37f, 0f),
+                    Scale = Vector3.one,
+                });
 
             var random = new System.Random(garden.DecorSeed);
             var placed = new List<Vector2>();
@@ -40,30 +48,90 @@ namespace Buzzfield.Flowers
             for (int s = 0; s < scatters.Count; s++)
             {
                 DecorScatter scatter = scatters[s];
-                if (scatter.prefab == null || scatter.count <= 0)
+                int count = scatter.count + Mathf.RoundToInt(scatter.perFlower * garden.Slots.Count);
+                if (scatter.prefab == null || count <= 0)
                     continue;
                 placed.Clear();
-                int tries = scatter.count * TriesPerPiece;
-                for (int t = 0; t < tries && placed.Count < scatter.count; t++)
+                int tries = count * TriesPerPiece;
+                int clusterSize = Mathf.Max(1, scatter.clusterSize);
+                for (int t = 0; t < tries && placed.Count < count; t++)
                 {
-                    Vector2 point = scatter.placement == DecorPlacement.Border
-                        ? BorderPoint(random, half, decor.BorderInset)
-                        : InsidePoint(random, half, decor.BorderInset);
-                    if (!IsFree(point, garden, decor, scatter, placed))
-                        continue;
-                    placed.Add(point);
-                    float scale = Mathf.Lerp(scatter.scaleRange.x, scatter.scaleRange.y, (float)random.NextDouble());
-                    pieces.Add(new DecorPiece
+                    Vector2 center = scatter.placement == DecorPlacement.Border
+                        ? BorderPoint(random, view, decor.BorderInset, decor.BorderDepth)
+                        : InsidePoint(random, half);
+                    // A clump takes half to all of its size, so clumps differ from each other.
+                    int members = clusterSize == 1 ? 1 : clusterSize / 2 + random.Next(clusterSize / 2 + 1);
+                    for (int m = 0; m < members && placed.Count < count; m++)
                     {
-                        Prefab = scatter.prefab,
-                        Position = GardenConfig.ToWorld(point),
-                        Rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f),
-                        Scale = Vector3.one * scale,
-                        Tinted = scatter.tinted,
-                    });
+                        Vector2 point = clusterSize == 1 ? center : center + InDisk(random, scatter.clusterRadius);
+                        if (!IsFree(point, garden, decor, scatter, placed))
+                            continue;
+                        placed.Add(point);
+                        float scale = Mathf.Lerp(scatter.scaleRange.x, scatter.scaleRange.y, (float)random.NextDouble());
+                        pieces.Add(new DecorPiece
+                        {
+                            Prefab = scatter.prefab,
+                            Position = GardenConfig.ToWorld(point),
+                            Rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f),
+                            Scale = Vector3.one * scale,
+                            Tinted = scatter.tinted,
+                        });
+                    }
                 }
             }
+            if (decor.FlowerFill)
+                FillFlowers(garden, decor, random, pieces);
             return pieces;
+        }
+
+        /// <summary>
+        /// Flowers on the ground around the play area, under the HUD and at the sides, about as
+        /// dense as the garden's own and in the same mix of kinds; they are decor (no bees, no
+        /// shaking) and bloom with the garden.
+        /// </summary>
+        static void FillFlowers(GardenConfig garden, GardenDecor decor, System.Random random, List<DecorPiece> pieces)
+        {
+            IReadOnlyList<FlowerSlot> slots = garden.Slots;
+            if (slots.Count == 0)
+                return;
+            Vector2 view = garden.ViewSize;
+            Vector3 reach = decor.FillReach;
+            // The play area widens toward the back (GardenLayout), so its flowers spread over more than the box.
+            float density = slots.Count / (view.x * view.y * 1.225f);
+            float minX = -view.x * 0.5f - reach.x, maxX = view.x * 0.5f + reach.x;
+            float minY = -view.y * 0.5f - reach.y, maxY = view.y * 0.5f + reach.z;
+            float area = (maxX - minX) * (maxY - minY) - view.x * view.y;
+            int count = Mathf.RoundToInt(density * area);
+            float spacing = Mathf.Sqrt(1f / density) * 0.75f;
+            float spacingSq = spacing * spacing;
+            var placed = new List<Vector2>(count);
+            for (int t = 0; t < count * TriesPerPiece && placed.Count < count; t++)
+            {
+                var point = new Vector2(Mathf.Lerp(minX, maxX, (float)random.NextDouble()), Mathf.Lerp(minY, maxY, (float)random.NextDouble()));
+                if (Mathf.Abs(point.x) < view.x * 0.5f && Mathf.Abs(point.y) < view.y * 0.5f)
+                    continue;
+                bool free = true;
+                for (int i = 0; i < slots.Count && free; i++)
+                    free = (point - slots[i].position).sqrMagnitude >= spacingSq;
+                for (int i = 0; i < placed.Count && free; i++)
+                    free = (point - placed[i]).sqrMagnitude >= spacingSq;
+                if (!free)
+                    continue;
+                placed.Add(point);
+                FlowerType type = slots[random.Next(slots.Count)].type;
+                if (type == null || type.Prefab == null)
+                    continue;
+                Transform prefab = type.PrefabFor(random.Next()).transform;
+                float scale = garden.FlowerScale * Mathf.Lerp(decor.FillScaleRange.x, decor.FillScaleRange.y, (float)random.NextDouble());
+                pieces.Add(new DecorPiece
+                {
+                    Prefab = prefab.gameObject,
+                    Position = GardenConfig.ToWorld(point),
+                    Rotation = Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f),
+                    Scale = prefab.localScale * scale,
+                    Tinted = true,
+                });
+            }
         }
 
         /// <summary>True when <paramref name="point"/> keeps every distance the scatter and the decor ask for.</summary>
@@ -72,7 +140,9 @@ namespace Buzzfield.Flowers
             if ((point - garden.HivePosition).sqrMagnitude < decor.HiveClearance * decor.HiveClearance)
                 return false;
             IReadOnlyList<FlowerSlot> slots = garden.Slots;
-            float clearance = scatter.clearance * scatter.clearance;
+            // Smaller flowers in crowded gardens leave room closer to them.
+            float clearance = scatter.clearance * garden.FlowerScale;
+            clearance *= clearance;
             for (int i = 0; i < slots.Count; i++)
             {
                 if ((point - slots[i].position).sqrMagnitude < clearance)
@@ -87,60 +157,38 @@ namespace Buzzfield.Flowers
             return true;
         }
 
-        static Vector2 InsidePoint(System.Random random, Vector2 half, float inset) => new Vector2(
-            Mathf.Lerp(-half.x + inset, half.x - inset, (float)random.NextDouble()),
-            Mathf.Lerp(-half.y + inset, half.y - inset, (float)random.NextDouble()));
-
-        /// <summary>A point just inside the left, right or back edge, each edge as likely as its length.</summary>
-        static Vector2 BorderPoint(System.Random random, Vector2 half, float inset)
+        /// <summary>A point in a disk of <paramref name="radius"/>, denser toward the middle.</summary>
+        static Vector2 InDisk(System.Random random, float radius)
         {
-            float depth = inset + (float)random.NextDouble() * BorderDepth;
-            float side = 2f * half.y;
-            float along = (float)random.NextDouble() * (2f * side + 2f * half.x);
-            if (along < side)
-                return new Vector2(-half.x + depth, along - half.y);
-            along -= side;
-            if (along < side)
-                return new Vector2(half.x - depth, along - half.y);
-            along -= side;
-            return new Vector2(along - half.x, half.y - depth);
+            float angle = (float)random.NextDouble() * Mathf.PI * 2f;
+            float distance = radius * (float)random.NextDouble();
+            return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * distance;
         }
 
-        /// <summary>Posts along the left, right and back edges (the front stays open to the camera), rails between them.</summary>
-        static void PlaceFence(GardenDecor decor, Vector2 half, List<DecorPiece> pieces)
-        {
-            if (decor.FencePost == null)
-                return;
-            var corners = new[]
-            {
-                new Vector2(-half.x, -half.y), new Vector2(-half.x, half.y),
-                new Vector2(half.x, half.y), new Vector2(half.x, -half.y),
-            };
-            for (int edge = 0; edge < corners.Length - 1; edge++)
-            {
-                Vector2 from = corners[edge];
-                Vector2 to = corners[edge + 1];
-                int segments = Mathf.Max(1, Mathf.CeilToInt((to - from).magnitude / decor.PostSpacing));
-                // Each edge starts with its own post; the last edge also closes with one.
-                int posts = edge == corners.Length - 2 ? segments + 1 : segments;
-                for (int i = 0; i < posts; i++)
-                    pieces.Add(Piece(decor.FencePost, Vector2.Lerp(from, to, i / (float)segments), Quaternion.identity, Vector3.one));
-                if (decor.FenceRail == null)
-                    continue;
-                Vector3 direction = GardenConfig.ToWorld(to - from).normalized;
-                Quaternion rotation = Quaternion.FromToRotation(Vector3.right, direction);
-                float length = (to - from).magnitude / segments;
-                for (int i = 0; i < segments; i++)
-                    pieces.Add(Piece(decor.FenceRail, Vector2.Lerp(from, to, i / (float)segments), rotation, new Vector3(length, 1f, 1f)));
-            }
-        }
+        static Vector2 InsidePoint(System.Random random, Vector2 half) => new Vector2(
+            Mathf.Lerp(-half.x, half.x, (float)random.NextDouble()),
+            Mathf.Lerp(-half.y, half.y, (float)random.NextDouble()));
 
-        static DecorPiece Piece(GameObject prefab, Vector2 point, Quaternion rotation, Vector3 scale) => new DecorPiece
+        /// <summary>
+        /// A point in the band from <paramref name="inset"/> to <paramref name="inset"/> + <paramref name="depth"/>
+        /// outside the play area's edges, each side as likely as its length.
+        /// </summary>
+        static Vector2 BorderPoint(System.Random random, Vector2 view, float inset, float depth)
         {
-            Prefab = prefab,
-            Position = GardenConfig.ToWorld(point),
-            Rotation = rotation,
-            Scale = scale,
-        };
+            float offset = inset + (float)random.NextDouble() * depth;
+            float width = 2f * view.x;
+            float height = 2f * view.y;
+            float along = (float)random.NextDouble() * (2f * width + 2f * height);
+            if (along < height)
+                return new Vector2(-view.x - offset, along - view.y);
+            along -= height;
+            if (along < height)
+                return new Vector2(view.x + offset, along - view.y);
+            along -= height;
+            if (along < width)
+                return new Vector2(along - view.x, view.y + offset);
+            along -= width;
+            return new Vector2(along - view.x, -view.y - offset);
+        }
     }
 }

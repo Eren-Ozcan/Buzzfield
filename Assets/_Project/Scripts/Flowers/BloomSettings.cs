@@ -32,6 +32,10 @@ namespace Buzzfield.Flowers
         [SerializeField] private Color groundGreen = new Color(0.38f, 0.68f, 0.3f);
         [Tooltip("Green every tile gets at 100% garden bloom, so gaps between flowers fill in too.")]
         [SerializeField, Range(0f, 1f)] private float gardenWideGreen = 0.6f;
+        [Tooltip("How much broad light and dark patches shade the ground (0.06 = +-6%), so the lawn is not one flat colour.")]
+        [SerializeField, Range(0f, 0.3f)] private float groundPatchStrength = 0.12f;
+        [Tooltip("Rough size of one light or dark ground patch in world units.")]
+        [SerializeField, Min(0.5f)] private float groundPatchSize = 5f;
 
         [Header("Garden Complete")]
         [SerializeField] private ParticleSystem confettiPrefab;
@@ -50,6 +54,8 @@ namespace Buzzfield.Flowers
         public Color GroundGrey => groundGrey;
         public Color GroundGreen => groundGreen;
         public float GardenWideGreen => gardenWideGreen;
+        public float GroundPatchStrength => groundPatchStrength;
+        public float GroundPatchSize => groundPatchSize;
         public ParticleSystem ConfettiPrefab => confettiPrefab;
         public float CompletePulseDuration => completePulseDuration;
         public float CompletePulseScale => completePulseScale;

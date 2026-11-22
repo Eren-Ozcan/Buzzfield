@@ -22,6 +22,8 @@ namespace Buzzfield.Flowers
         private GardenDecorView decor;
         private SceneryView scenery;
         private Color32[] tileColors;
+        private float[] tileGreen;
+        private float[] tileShade;
         private readonly ParticlePool bursts;
         private readonly ParticleSystem confetti;
         private int bloomedCount;
@@ -81,6 +83,8 @@ namespace Buzzfield.Flowers
 
             Vector2Int grid = config.TileGrid;
             tileColors = new Color32[Mathf.Max(1, grid.x) * Mathf.Max(1, grid.y)];
+            tileGreen = new float[tileColors.Length];
+            tileShade = GroundShade(config);
             PlaceEffects(instance.Root);
             RefreshGround();
             groundDirty = false;
@@ -196,7 +200,7 @@ namespace Buzzfield.Flowers
         {
             // A bloom cut short still has to end on the full colour.
             if (flower.Animation == FlowerAnimation.Bloom)
-                flower.View.SetHeadColor(flower.Type.BloomedColor);
+                flower.View.SetHeadColor(flower.Type.HeadTint);
             if (flower.Animation == FlowerAnimation.None)
                 animating.Add(flower);
             flower.Animation = animation;
@@ -223,8 +227,8 @@ namespace Buzzfield.Flowers
                 case FlowerAnimation.Bloom:
                 {
                     float t = Mathf.Clamp01(time / settings.BloomDuration);
-                    Color from = Color.Lerp(settings.UnbloomedHeadColor, flower.Type.BloomedColor, settings.ProgressTint);
-                    view.SetHeadColor(Color.Lerp(from, flower.Type.BloomedColor, t));
+                    Color from = Color.Lerp(settings.UnbloomedHeadColor, flower.Type.HeadTint, settings.ProgressTint);
+                    view.SetHeadColor(Color.Lerp(from, flower.Type.HeadTint, t));
                     view.SetScale(1f + settings.BloomScalePop * Mathf.Sin(t * Mathf.PI));
                     return t < 1f;
                 }
@@ -242,8 +246,8 @@ namespace Buzzfield.Flowers
         private Color HeadColor(Flower flower)
         {
             if (flower.IsBloomed)
-                return flower.Type.BloomedColor;
-            return Color.Lerp(settings.UnbloomedHeadColor, flower.Type.BloomedColor, flower.Bloom * settings.ProgressTint);
+                return flower.Type.HeadTint;
+            return Color.Lerp(settings.UnbloomedHeadColor, flower.Type.HeadTint, flower.Bloom * settings.ProgressTint);
         }
 
         /// <summary>
@@ -261,28 +265,64 @@ namespace Buzzfield.Flowers
 
             IReadOnlyList<Flower> flowers = flowerManager.Flowers;
             Vector2Int grid = garden.TileGrid;
+            Vector2 size = garden.GroundSize;
             float radius = garden.BloomInfluenceRadius;
             float floor = Fraction * settings.GardenWideGreen;
+            for (int i = 0; i < tileGreen.Length; i++)
+                tileGreen[i] = floor;
+
+            // Each flower only reaches the tiles within its radius; the rest of the ground keeps the floor.
+            float tilesPerUnitX = grid.x / size.x;
+            float tilesPerUnitY = grid.y / size.y;
+            for (int i = 0; i < flowers.Count; i++)
+            {
+                Flower flower = flowers[i];
+                if (flower.Bloom <= 0f)
+                    continue;
+                Vector2 position = flower.GardenPosition;
+                float tileX = (position.x + size.x * 0.5f) * tilesPerUnitX - 0.5f;
+                float tileY = (position.y + size.y * 0.5f) * tilesPerUnitY - 0.5f;
+                int minX = Mathf.Max(0, Mathf.FloorToInt(tileX - radius * tilesPerUnitX));
+                int maxX = Mathf.Min(grid.x - 1, Mathf.CeilToInt(tileX + radius * tilesPerUnitX));
+                int minY = Mathf.Max(0, Mathf.FloorToInt(tileY - radius * tilesPerUnitY));
+                int maxY = Mathf.Min(grid.y - 1, Mathf.CeilToInt(tileY + radius * tilesPerUnitY));
+                for (int y = minY; y <= maxY; y++)
+                for (int x = minX; x <= maxX; x++)
+                {
+                    float influence = BloomMath.Influence(flower.Bloom, (position - garden.TileCenter(x, y)).sqrMagnitude, radius);
+                    int index = y * grid.x + x;
+                    if (influence > tileGreen[index])
+                        tileGreen[index] = influence;
+                }
+            }
+
             Color grey = settings.GroundGrey;
             Color green = settings.GroundGreen;
+            for (int i = 0; i < tileColors.Length; i++)
+            {
+                Color color = Color.Lerp(grey, green, tileGreen[i]) * tileShade[i];
+                color.a = 1f;
+                tileColors[i] = color;
+            }
+            ground.SetTiles(tileColors);
+        }
 
+        /// <summary>Broad light and dark patches over the ground, seeded by the garden so it always looks the same.</summary>
+        private float[] GroundShade(GardenConfig config)
+        {
+            Vector2Int grid = config.TileGrid;
+            var shade = new float[Mathf.Max(1, grid.x) * Mathf.Max(1, grid.y)];
+            float strength = settings.GroundPatchStrength;
+            float frequency = 1f / settings.GroundPatchSize;
+            var offset = new Vector2(config.DecorSeed * 31.7f, config.DecorSeed * 17.3f);
             for (int y = 0; y < grid.y; y++)
             for (int x = 0; x < grid.x; x++)
             {
-                Vector2 center = garden.TileCenter(x, y);
-                float green01 = floor;
-                for (int i = 0; i < flowers.Count; i++)
-                {
-                    Flower flower = flowers[i];
-                    if (flower.Bloom <= 0f)
-                        continue;
-                    float influence = BloomMath.Influence(flower.Bloom, (flower.GardenPosition - center).sqrMagnitude, radius);
-                    if (influence > green01)
-                        green01 = influence;
-                }
-                tileColors[y * grid.x + x] = Color.Lerp(grey, green, green01);
+                Vector2 center = config.TileCenter(x, y);
+                float noise = Mathf.PerlinNoise(center.x * frequency + offset.x, center.y * frequency + offset.y);
+                shade[y * grid.x + x] = 1f + (noise * 2f - 1f) * strength;
             }
-            ground.SetTiles(tileColors);
+            return shade;
         }
 
         /// <summary>Stops leftover particles and fits the confetti box over the new garden.</summary>
@@ -292,7 +332,7 @@ namespace Buzzfield.Flowers
             if (confetti == null)
                 return;
             confetti.Clear(true);
-            Vector2 size = garden.GroundSize;
+            Vector2 size = garden.ViewSize;
             confetti.transform.position = gardenRoot.position + new Vector3(0f, 4f, 0f);
             ParticleSystem.ShapeModule shape = confetti.shape;
             shape.scale = new Vector3(size.x, 0.5f, size.y);

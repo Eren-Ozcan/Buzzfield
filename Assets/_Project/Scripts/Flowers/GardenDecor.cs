@@ -9,7 +9,7 @@ namespace Buzzfield.Flowers
         /// <summary>Anywhere on the ground between the flowers.</summary>
         Inside,
 
-        /// <summary>Along the left, right and back edges, just inside the fence.</summary>
+        /// <summary>In a band around the play area, just outside the flowers.</summary>
         Border,
     }
 
@@ -19,6 +19,8 @@ namespace Buzzfield.Flowers
     {
         public GameObject prefab;
         [Min(0)] public int count;
+        [Tooltip("Extra pieces per flower slot of the garden, so crowded gardens get a thicker undergrowth too.")]
+        [Min(0f)] public float perFlower;
         [Tooltip("Random uniform scale between x and y.")]
         public Vector2 scaleRange;
         [Tooltip("Free distance kept to every flower slot.")]
@@ -28,28 +30,36 @@ namespace Buzzfield.Flowers
         public DecorPlacement placement;
         [Tooltip("Turns from the dry colour to its own colour as the garden blooms.")]
         public bool tinted;
+        [Tooltip("Pieces per clump, up to this many (1 = every piece on its own). Clumps leave open lawn between them.")]
+        [Min(1)] public int clusterSize;
+        [Tooltip("Radius of one clump in world units.")]
+        [Min(0f)] public float clusterRadius;
     }
 
     /// <summary>
-    /// Non-interactive dressing that makes a garden read as one: grass, bushes, stones and a
-    /// fence. Every garden scatters it from its own seed (<see cref="GardenConfig.DecorSeed"/>);
+    /// Non-interactive dressing that makes a garden read as one: grass, bushes and stones. Every garden scatters it from its own seed (<see cref="GardenConfig.DecorSeed"/>);
     /// the pieces are prefabs whose meshes are merged per material when the garden spawns.
     /// </summary>
     [CreateAssetMenu(menuName = "Buzzfield/Garden Decor", fileName = "GardenDecor")]
     public sealed class GardenDecor : ScriptableObject
     {
         [SerializeField] private List<DecorScatter> scatters = new List<DecorScatter>();
+        [Tooltip("Set piece under the hive (a worn clearing); none when empty.")]
+        [SerializeField] private GameObject hiveBase;
         [Tooltip("Free distance kept between decor and the hive.")]
         [SerializeField, Min(0f)] private float hiveClearance = 1.6f;
-        [Tooltip("Border pieces stand this far inside the ground edge, plus a little random depth.")]
-        [SerializeField, Min(0f)] private float borderInset = 0.5f;
+        [Tooltip("Border pieces start this far outside the play area's edge (negative: inside it).")]
+        [SerializeField] private float borderInset = 0.3f;
+        [Tooltip("Width of the band border pieces are scattered in.")]
+        [SerializeField, Min(0f)] private float borderDepth = 2.5f;
 
-        [Header("Fence")]
-        [Tooltip("Post at every corner and along the left, right and back edges.")]
-        [SerializeField] private GameObject fencePost;
-        [Tooltip("Rail piece 1 unit long along +X; stretched between two posts.")]
-        [SerializeField] private GameObject fenceRail;
-        [SerializeField, Min(0.2f)] private float postSpacing = 1.5f;
+        [Header("Flower fill")]
+        [Tooltip("Non-interactive flowers around the play area (under the HUD and at the sides), as dense as the garden's own flowers.")]
+        [SerializeField] private bool flowerFill = true;
+        [Tooltip("How far the fill reaches past the play area: x = sides, y = front (toward the camera), z = back.")]
+        [SerializeField] private Vector3 fillReach = new Vector3(7f, 8f, 16f);
+        [Tooltip("Random scale of a fill flower, times the garden's flower scale.")]
+        [SerializeField] private Vector2 fillScaleRange = new Vector2(0.8f, 1.05f);
 
         [Header("Tint")]
         [Tooltip("Colour tinted decor leans toward in a garden that has not bloomed at all.")]
@@ -59,10 +69,12 @@ namespace Buzzfield.Flowers
 
         public IReadOnlyList<DecorScatter> Scatters => scatters;
         public float HiveClearance => hiveClearance;
+        public GameObject HiveBase => hiveBase;
         public float BorderInset => borderInset;
-        public GameObject FencePost => fencePost;
-        public GameObject FenceRail => fenceRail;
-        public float PostSpacing => postSpacing;
+        public float BorderDepth => borderDepth;
+        public bool FlowerFill => flowerFill;
+        public Vector3 FillReach => fillReach;
+        public Vector2 FillScaleRange => fillScaleRange;
         public Color DryColor => dryColor;
         public float DryStrength => dryStrength;
 
