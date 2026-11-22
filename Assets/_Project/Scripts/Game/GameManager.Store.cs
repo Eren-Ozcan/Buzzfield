@@ -50,6 +50,7 @@ namespace Buzzfield.Game
         private void HandleProductGranted(StoreProduct product)
         {
             var centre = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            hud.HoldCount(feedbackSettings.CountUpFlyDelay);
             if (product.dewGrant > 0)
                 EarnDew(product.dewGrant, product.id, centre);
             if (product.honeySecondsGrant > 0)
@@ -59,8 +60,7 @@ namespace Buzzfield.Game
                 uiEffects.FlyHoney(centre, 8);
             }
             ApplyEntitlements();
-            sound.Play(Sfx.PurchaseSuccess);
-            Pulse(true);
+            Feel(FeelEvent.StorePurchase);
             SaveNow();
         }
     }

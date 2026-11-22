@@ -2,6 +2,7 @@ using Buzzfield.Ads;
 using Buzzfield.Audio;
 using Buzzfield.Core;
 using Buzzfield.Platform;
+using UnityEngine;
 
 namespace Buzzfield.Game
 {
@@ -89,9 +90,10 @@ namespace Buzzfield.Game
             if (rewarded)
             {
                 boosts.StartRewardedHoney(UtcNow());
-                sound.Play(Sfx.Reward);
+                Feel(FeelEvent.AdReward, rewardedBoostView.transform as RectTransform);
                 FirebaseServices.Log("ad_rewarded", ("placement", "honey_boost"));
             }
+            rewardedBoostView.AdFinished();
             SaveNow();
         }
 
@@ -105,7 +107,7 @@ namespace Buzzfield.Game
                 double multiplier = offlineSettings.RewardedMultiplier;
                 GrantOffline(amount * (multiplier - 1));
                 welcomeBack.AdFinished(true, amount * multiplier);
-                sound.Play(Sfx.Reward);
+                Feel(FeelEvent.AdReward);
                 FirebaseServices.Log("ad_rewarded", ("placement", "welcome_back"));
             }
             else

@@ -98,7 +98,7 @@ namespace Buzzfield.Game
             stats.flowersShaken++;
             uiEffects.FloatHoney(ScreenPoint(flower.NectarPoint), honey);
             sound.PlayClimb(Sfx.PollenShake);
-            Pulse(false);
+            Feel(FeelEvent.Shake);
             if (swipeHint.IsVisible)
                 RefreshSwipeHint();
         }

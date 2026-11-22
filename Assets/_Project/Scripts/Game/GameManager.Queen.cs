@@ -62,8 +62,7 @@ namespace Buzzfield.Game
                 for (int i = 0; i < workers; i++)
                     beeManager.Spawn(0);
             }
-            sound.Play(Sfx.AbilityBuy);
-            Pulse(false);
+            Feel(FeelEvent.AbilityBought);
             SaveNow();
         }
     }

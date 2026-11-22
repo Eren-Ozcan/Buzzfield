@@ -51,7 +51,8 @@ namespace Buzzfield.Game
         }
 
         /// <summary>The butterfly may come, and keeps its time away from panels, ads and celebrations.</summary>
-        private bool IsGardenCalm() => !IsModalOpen() && !gardenComplete.IsShowing && !ads.IsShowing && !store.IsPurchasing;
+        private bool IsGardenCalm() =>
+            !IsModalOpen() && !gardenComplete.IsShowing && !celebration.IsShowing && !ads.IsShowing && !store.IsPurchasing;
 
         /// <summary>
         /// Calm, and no butterfly offer counting down either: what may open by itself (the daily
@@ -91,16 +92,16 @@ namespace Buzzfield.Game
             hiveTapPending = false;
             if (hasPouch)
             {
-                CatchPouch();
+                CatchPouch(ScreenPoint(position));
                 return;
             }
             BigNumber gift = VisitorGift();
+            hud.HoldCount(feedbackSettings.CountUpFlyDelay);
             economy.Grant(gift);
             Vector2 screen = ScreenPoint(position);
             uiEffects.FloatHoney(screen, gift);
             uiEffects.FlyHoney(screen, 5);
-            sound.Play(Sfx.ButterflyCatch);
-            Pulse(true);
+            Feel(FeelEvent.ButterflyCaught, screen);
             FirebaseServices.Log("visitor_catch", ("play_minutes", (long)(stats.playSeconds / 60)), ("pouch", 0L));
 
             giftAdExtra = gift * BigNumber.FromDouble(visitorSettings.AdMultiplier - 1);
@@ -111,11 +112,10 @@ namespace Buzzfield.Game
         }
 
         /// <summary>The pouch only opens with an ad: no honey, just the offer (when an ad is still ready).</summary>
-        private void CatchPouch()
+        private void CatchPouch(Vector2 screen)
         {
             giftAdExtra = BigNumber.Zero;
-            sound.Play(Sfx.ButterflyCatch);
-            Pulse(true);
+            Feel(FeelEvent.PouchCaught, screen);
             FirebaseServices.Log("visitor_catch", ("play_minutes", (long)(stats.playSeconds / 60)), ("pouch", 1L));
             if (ads.CanShowRewarded())
                 giftOffer.ShowPouch(visitorSettings.PouchOfferSeconds);
@@ -126,8 +126,11 @@ namespace Buzzfield.Game
             if (rewarded)
             {
                 int amount = DewPouch.Roll(pouchRandom.NextDouble(), visitorSettings.PouchMinDew, visitorSettings.PouchMaxDew);
-                EarnDew(amount, "butterfly_pouch", RectTransformUtility.WorldToScreenPoint(null, giftOffer.Button.position));
-                sound.Play(Sfx.Reward);
+                Vector2 from = RectTransformUtility.WorldToScreenPoint(null, giftOffer.Button.position);
+                // The pouch shakes before it opens: longer and with more sparkles the more it holds.
+                float rarity = FeelMath.Rarity(amount, visitorSettings.PouchMinDew, visitorSettings.PouchMaxDew);
+                float buildUp = FeelAfterReveal(FeelEvent.PouchOpened, from, rarity, RevealIcon.Gift);
+                EarnDew(amount, "butterfly_pouch", from, buildUp);
                 FirebaseServices.Log("ad_rewarded", ("placement", "butterfly_pouch"));
             }
             giftOffer.Finish();
@@ -140,9 +143,10 @@ namespace Buzzfield.Game
             giftAdExtra = BigNumber.Zero;
             if (rewarded && !extra.IsZero)
             {
+                hud.HoldCount(feedbackSettings.CountUpFlyDelay);
                 economy.Grant(extra);
                 uiEffects.FlyHoney(giftOffer.Button, 6);
-                sound.Play(Sfx.Reward);
+                Feel(FeelEvent.AdReward);
                 FirebaseServices.Log("ad_rewarded", ("placement", "butterfly_gift"));
             }
             giftOffer.Finish();

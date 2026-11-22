@@ -51,6 +51,7 @@ namespace Buzzfield.Game
             playerSettings.musicOn = saved.musicOn;
             playerSettings.soundOn = saved.soundOn;
             playerSettings.vibration = saved.vibration;
+            playerSettings.reduceMotion = saved.reduceMotion;
             ApplySettings();
         }
     }

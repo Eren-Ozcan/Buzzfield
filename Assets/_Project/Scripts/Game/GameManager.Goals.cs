@@ -32,7 +32,7 @@ namespace Buzzfield.Game
         private void InitGoals()
         {
             goals = new GoalManager(goalSettings);
-            goalView.Init(TryClaimGoal);
+            goalView.Init(TryClaimGoal, feedbackSettings);
         }
 
         /// <summary>What the goals count right now.</summary>
@@ -68,9 +68,9 @@ namespace Buzzfield.Game
             if (!goals.TryClaim(progress))
                 return false;
             goalRewardSet = false;
+            hud.HoldCount(feedbackSettings.CountUpFlyDelay);
             economy.Grant(reward);
-            sound.Play(Sfx.GoalClaim);
-            Pulse(true);
+            Feel(FeelEvent.GoalClaimed, goalView.Pill);
             uiEffects.FlyHoney(goalView.Pill, 6);
             EarnDew(dewReward, "goal", RectTransformUtility.WorldToScreenPoint(null, goalView.Pill.position));
             FirebaseServices.Log("goal_claim", ("goal", claimed + 1), ("play_minutes", (long)(stats.playSeconds / 60)));

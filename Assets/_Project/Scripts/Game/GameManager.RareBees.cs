@@ -86,16 +86,25 @@ namespace Buzzfield.Game
                 return false;
             rareBees.AddLevel(index);
             int level = rareBees.Level(index);
+            RectTransform card = hivePanel.CardOf(index);
             if (level == 1)
             {
                 beeManager.SpawnRare(bee.Flight);
-                sound.Play(Sfx.BeeSpawn);
+                // A new species is the rarest moment: its card shakes, then the banner; later species take longer.
+                Vector2 at = card != null && card.gameObject.activeInHierarchy
+                    ? RectTransformUtility.WorldToScreenPoint(null, card.TransformPoint(card.rect.center))
+                    : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+                float rarity = FeelMath.Rarity(index, 0, rareBees.Count - 1);
+                float seconds = FeelMath.AnticipationSeconds(rarity, feedbackSettings.AnticipationMinSeconds, feedbackSettings.AnticipationMaxSeconds);
+                uiEffects.Reveal(at, seconds, RevealIcon.Bee);
+                uiEffects.Sparkle(at, FeelMath.SparkleCount(rarity, feedbackSettings.RevealSparklesMin, feedbackSettings.RevealSparklesMax), seconds);
+                Celebrate(FeelEvent.RareBeeJoined, CelebrationIcon.Bee,
+                    string.Format(Strings.RareBeeJoinedFormat, HivePanelView.NameOf(bee)), Strings.RareBeeJoinedBody, seconds);
             }
             else
             {
-                sound.Play(Sfx.AbilityBuy);
+                Feel(FeelEvent.RareBeeLevelled, card);
             }
-            Pulse(true);
             FirebaseServices.Log("rare_bee", ("id", bee.Id), ("level", (long)level));
             SaveNow();
             return true;

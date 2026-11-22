@@ -116,6 +116,7 @@ namespace Buzzfield.Game
             InitDew();
             InitRareBees();
             InitGoals();
+            InitGuide();
             InitSave();
             InitDaily();
             InitVisitors();
@@ -180,6 +181,7 @@ namespace Buzzfield.Game
             DisposePollen();
             DisposeVisitors();
             DisposeFeel();
+            DisposeGuide();
             DisposeAds();
             DisposeQueen();
             DisposeRareBees();
@@ -208,8 +210,8 @@ namespace Buzzfield.Game
             LoadGarden(null);
             SpawnStartingBees();
             SaveNow();
-            sound.Play(Sfx.QueenMove);
-            Pulse(true);
+            Celebrate(FeelEvent.QueenMoved, CelebrationIcon.Crown, Strings.QueenMovedTitle,
+                string.Format(Strings.QueenMovedFormat, NumberFormat.Abbreviate(jelly), prestige.GardenIndex + 1));
             FirebaseServices.Log("queen_move", ("moves", prestige.MovesMade), ("play_minutes", (long)(stats.playSeconds / 60)));
             ads.MarkNaturalBreak(BreakQueenMove);
             return true;
@@ -260,15 +262,14 @@ namespace Buzzfield.Game
         private void HandleBeeEvolved(Bee _)
         {
             stats.beesEvolved++;
-            sound.Play(Sfx.BeeEvolve);
+            Feel(FeelEvent.BeeEvolved);
         }
 
         private void HandleGardenCompleted()
         {
             stats.gardensCompleted++;
             gardenComplete.Play();
-            sound.Play(Sfx.GardenComplete);
-            Pulse(true);
+            Feel(FeelEvent.GardenCompleted);
             GrantGardenDew();
             FirebaseServices.Log("garden_complete", ("garden", prestige.MovesMade + 1), ("play_minutes", (long)(stats.playSeconds / 60)));
             ads.MarkNaturalBreak(BreakGardenComplete);

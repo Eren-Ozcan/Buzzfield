@@ -82,7 +82,7 @@ namespace Buzzfield.Game
             // Closed first: the crystals fly over the garden, not behind the panel.
             dailyPanel.Close();
             EarnDew(reward, "login_streak", from);
-            Pulse(true);
+            Feel(FeelEvent.DailyClaimed, from);
             FirebaseServices.Log("login_streak", ("day", (long)(index + 1)), ("streak", (long)daily.streak));
             RefreshDaily(today);
             SaveNow();

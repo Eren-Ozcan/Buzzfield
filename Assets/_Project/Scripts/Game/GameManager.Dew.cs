@@ -36,14 +36,20 @@ namespace Buzzfield.Game
             dewBoostChip.Init(boosts, tweener, feedbackSettings, shopPanel.OpenBoosts);
         }
 
-        /// <summary>Adds Dewdrops from <paramref name="source"/> (analytics name); crystals fly from <paramref name="from"/>.</summary>
-        public void EarnDew(long amount, string source, Vector2 from)
+        /// <summary>
+        /// Adds Dewdrops from <paramref name="source"/> (analytics name); crystals fly from <paramref name="from"/>,
+        /// after <paramref name="delay"/> when a prize builds up first (its own sound plays then). The
+        /// balance is paid at once; only the show waits.
+        /// </summary>
+        public void EarnDew(long amount, string source, Vector2 from, float delay = 0f)
         {
             if (amount <= 0)
                 return;
             dew.Earn(amount);
-            uiEffects.FlyDew(from, (int)Mathf.Clamp(amount / 2, 3, 8));
-            sound.Play(Sfx.DewGain);
+            hud.HoldCount(delay + feedbackSettings.CountUpFlyDelay);
+            uiEffects.FlyDew(from, (int)Mathf.Clamp(amount / 2, 3, 8), delay);
+            if (delay <= 0f)
+                sound.Play(Sfx.DewGain);
             FirebaseServices.Log("dew_earn", ("source", source), ("amount", amount), ("balance", dew.Balance));
         }
 
@@ -82,16 +88,16 @@ namespace Buzzfield.Game
                 return false;
             if (offer.kind == DewOfferKind.TimeSkip)
             {
+                hud.HoldCount(feedbackSettings.CountUpFlyDelay);
                 economy.Grant(honey);
                 uiEffects.FlyHoney(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f), 8);
-                sound.Play(Sfx.HoneyCollect);
+                Feel(FeelEvent.DewTimeSkip);
             }
             else
             {
                 boosts.AddDewBoost(offer.multiplier, offer.seconds, GameClock.DeviceUtc);
-                sound.Play(Sfx.PurchaseSuccess);
+                Feel(FeelEvent.DewBoost);
             }
-            Pulse(true);
             SaveNow();
             return true;
         }

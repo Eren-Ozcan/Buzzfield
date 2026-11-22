@@ -320,6 +320,7 @@ namespace Buzzfield.Game
             data.pouch = pouch;
             data.rareBees = rareBees.Capture();
             data.settings = playerSettings;
+            data.tutorialsDone = tutorialsDone;
             data.offlineRate = BigNumberData.From(TheoreticalHoneyPerSecond());
             data.clock = clock.Stamp();
         }
@@ -336,6 +337,7 @@ namespace Buzzfield.Game
             daily = data.daily;
             pouch = data.pouch;
             RestoreSettings(data.settings);
+            tutorialsDone = data.tutorialsDone;
             queen.Restore(data.abilities);
             rareBees.Restore(data.rareBees);
             ads.Restore(data.lastFullScreenAdUtc);
