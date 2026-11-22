@@ -165,7 +165,8 @@ namespace Buzzfield.Tests.PlayMode
                 daily = new DailyStreak { firstDay = 20000, lastClaimDay = 20003, streak = 3 },
                 pouch = new DewPouch { day = 20003, today = 1, since = 2 },
                 rareBees = game.RareBees.Bees.Select((b, i) => new AbilityLevel { id = b.Id, level = Math.Min(1 + i % 3, b.MaxLevel) }).ToArray(),
-                settings = new PlayerSettings { musicOn = false, soundOn = false, vibration = VibrationMode.Important },
+                settings = new PlayerSettings { musicOn = false, soundOn = false, vibration = VibrationMode.Important, reduceMotion = true },
+                tutorialsDone = (int)(Tutorial.FirstUpgrade | Tutorial.FirstEvolve | Tutorial.Hive | Tutorial.QueenMove),
             };
             // No clock reading: the reload pays nothing for the time between, so honey stays put.
             data.clock = default;

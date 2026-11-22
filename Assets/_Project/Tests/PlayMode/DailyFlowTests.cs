@@ -311,8 +311,10 @@ namespace Buzzfield.Tests.PlayMode
             Assert.That(game.TryWatchGiftAd());
             yield return WaitFor(() => !offer.IsShowing, "The ad closes the offer.");
             VisitorSettings settings = Hidden<VisitorSettings>(game, "visitorSettings");
+            // Paid at once (and saved); only the show waits for the build-up.
             Assert.That(game.Dew.Balance - dew, Is.InRange(settings.PouchMinDew, settings.PouchMaxDew));
             Assert.That(game.TryWatchGiftAd(), Is.False, "One ad per pouch.");
+            yield return WaitFor(() => game.FeelCount(FeelEvent.PouchOpened) == 1, "The pouch opens after its build-up.");
         }
 
         [UnityTest]
