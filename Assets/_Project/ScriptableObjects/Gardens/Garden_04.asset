@@ -1,0 +1,220 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b5f99387e33a2e49b4e26a3fa71acdd, type: 3}
+  m_Name: Garden_04
+  m_EditorClassIdentifier: Buzzfield.Flowers::Buzzfield.Flowers.GardenConfig
+  viewSize: {x: 12, y: 24}
+  groundSize: {x: 32, y: 48}
+  tileGrid: {x: 32, y: 48}
+  hivePosition: {x: 0, y: -10.3}
+  slots:
+  - position: {x: 1.77, y: -11.46}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: 1.48, y: -8.6}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: -0.21, y: -7.98}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: -2.33, y: -9.33}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: -3.41, y: -11.19}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: 1.11, y: -6.64}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: -1.37, y: -6.49}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: 4.22, y: -10.65}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: 3.65, y: -7.63}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: -4.73, y: -8.71}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: -5.31, y: -10.54}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: 5.5, y: -8.49}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 1
+  - position: {x: 2.75, y: 11.42}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 0
+  - position: {x: 6.3, y: -0.99}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 0
+  - position: {x: -1.88, y: 2.3}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 0
+  - position: {x: 1.4, y: 10}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
+    startsActive: 0
+  - position: {x: -2.82, y: 9.83}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 1.84, y: 0.16}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: -4.21, y: 11.42}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 3.89, y: 9.54}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 7.49, y: 7.39}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 6.1, y: -3.42}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: -6.1, y: 10.74}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 4.86, y: 11.06}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 3.06, y: -2.65}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: -4.1, y: 3.92}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 1.27, y: 1.96}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: -5.96, y: -0.39}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: -0.13, y: -3.89}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 3.61, y: 5.33}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: -0, y: 8.62}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 4.44, y: -4.74}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 6.47, y: 9.11}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: -3.34, y: 7.88}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 7.23, y: 11.03}
+    type: {fileID: 11400000, guid: f09c88cdf22c85c45b77c08f257072fd, type: 2}
+    startsActive: 0
+  - position: {x: 6.77, y: 5.08}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -0.52, y: 10.65}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: 2.02, y: 3.7}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -3.08, y: -4.7}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -5.56, y: -4.18}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -6.24, y: 1.37}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -4.42, y: 6.16}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -1.3, y: 0.54}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -0.04, y: 5.78}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: 0.36, y: -1.32}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: 4.67, y: 7.55}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -0.24, y: 3.6}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: 6.6, y: 2.42}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: 5.18, y: 3.77}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: 2.43, y: 7.97}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -3.04, y: -1.07}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: 2.23, y: -4.64}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -4.39, y: -6.42}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -6.16, y: 6.42}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: 5.3, y: -6.4}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: 4.41, y: -0.53}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -5.24, y: 9.13}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -1.64, y: -2.58}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -7.1, y: 8.81}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -4.32, y: 1.65}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -6.3, y: 3.3}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -2.18, y: 6.04}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: 3.83, y: 1.98}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  - position: {x: -5.22, y: -1.96}
+    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
+    startsActive: 0
+  flowerScale: 1
+  gardenValueMultiplier: 20
+  bloomInfluenceRadius: 2.5
+  moveHoneyCost: 8000000
+  hivePrefab: {fileID: 4382007978852327042, guid: 64253252f4f49ac4ebdacf37b5c5ed08, type: 3}
+  groundView: {fileID: 5958315175847541985, guid: c70682c6a74bd404f97e15f6856cd408, type: 3}
+  scenery: {fileID: 7592183987085531240, guid: ef355e1213a9fab429c209345b6075bb, type: 3}
+  decor: {fileID: 11400000, guid: 48322a8da2bdc0448becadbe452b1515, type: 2}
+  decorSeed: 4

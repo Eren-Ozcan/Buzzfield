@@ -12,58 +12,60 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b5f99387e33a2e49b4e26a3fa71acdd, type: 3}
   m_Name: Garden_01
   m_EditorClassIdentifier: Buzzfield.Flowers::Buzzfield.Flowers.GardenConfig
-  groundSize: {x: 12, y: 18}
-  tileGrid: {x: 12, y: 18}
-  hivePosition: {x: 0, y: -6.8}
+  viewSize: {x: 12, y: 24}
+  groundSize: {x: 32, y: 48}
+  tileGrid: {x: 32, y: 48}
+  hivePosition: {x: 0, y: -10.3}
   slots:
-  - position: {x: -3, y: -3}
+  - position: {x: 1.45, y: -6.83}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: 0, y: -2.5}
+  - position: {x: -4.1, y: -10.98}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: 3, y: -3}
+  - position: {x: 5.44, y: -11.19}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -4, y: 0}
+  - position: {x: -4.76, y: -5.78}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: 0, y: 0.5}
+  - position: {x: -0.32, y: -2.97}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: 4, y: 0}
+  - position: {x: 5.66, y: -3.36}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -4.5, y: -5.5}
+  - position: {x: 2.33, y: 6.25}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 0
-  - position: {x: 4.5, y: -5.5}
+  - position: {x: 7.55, y: 8.08}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 0
-  - position: {x: -2, y: 2.8}
+  - position: {x: 5.95, y: 4.46}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 0
-  - position: {x: 2, y: 2.8}
+  - position: {x: -3.38, y: 5.44}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 0
-  - position: {x: -4.8, y: 3.5}
+  - position: {x: 2.98, y: 1.29}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 0
-  - position: {x: 4.8, y: 3.5}
+  - position: {x: -3.09, y: 0.58}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 0
-  - position: {x: -3, y: 6}
+  - position: {x: 5.97, y: 11.36}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: 3, y: 6}
+  - position: {x: -6.67, y: 8.25}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: 0, y: 5}
+  - position: {x: -1.54, y: 10.49}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: 0, y: 7.8}
+  - position: {x: -6.68, y: 3.28}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
+  flowerScale: 1
   gardenValueMultiplier: 1
   bloomInfluenceRadius: 2.5
   moveHoneyCost: 2000

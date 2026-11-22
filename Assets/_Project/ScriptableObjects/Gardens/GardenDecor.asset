@@ -14,29 +14,101 @@ MonoBehaviour:
   m_EditorClassIdentifier: Buzzfield.Flowers::Buzzfield.Flowers.GardenDecor
   scatters:
   - prefab: {fileID: 9111173643655824672, guid: 54fcd87492a802246bcf7d955a8f8f2c, type: 3}
-    count: 110
+    count: 1500
+    perFlower: 3
     scaleRange: {x: 0.8, y: 1.35}
-    clearance: 0.55
-    spacing: 0.42
+    clearance: 0.5
+    spacing: 0.26
     placement: 0
     tinted: 1
-  - prefab: {fileID: 5213370476613447091, guid: 813fe3d0fad3b0449b24705b5e2ba156, type: 3}
-    count: 14
-    scaleRange: {x: 0.75, y: 1.2}
+    clusterSize: 18
+    clusterRadius: 1.6
+  - prefab: {fileID: 3056480440273980515, guid: 536d7b3ff45c42844b698404f255a184, type: 3}
+    count: 420
+    perFlower: 1
+    scaleRange: {x: 0.8, y: 1.3}
+    clearance: 0.45
+    spacing: 0.3
+    placement: 0
+    tinted: 1
+    clusterSize: 9
+    clusterRadius: 1
+  - prefab: {fileID: 7047630845525737063, guid: 06ef9e53f10e911428c58710d4fb97b6, type: 3}
+    count: 110
+    perFlower: 0.5
+    scaleRange: {x: 0.8, y: 1.2}
+    clearance: 0.7
+    spacing: 0.4
+    placement: 0
+    tinted: 1
+    clusterSize: 4
+    clusterRadius: 0.7
+  - prefab: {fileID: 1641393596977968837, guid: 783ed65157e86404493923d5d297c8b3, type: 3}
+    count: 26
+    perFlower: 0.06
+    scaleRange: {x: 0.7, y: 1.25}
     clearance: 1
-    spacing: 1.4
+    spacing: 0.9
     placement: 1
     tinted: 1
+    clusterSize: 3
+    clusterRadius: 1
+  - prefab: {fileID: 5179406149247569384, guid: c3753b0b329b08047a31b5fc1d5abf27, type: 3}
+    count: 26
+    perFlower: 0.06
+    scaleRange: {x: 0.8, y: 1.2}
+    clearance: 0.9
+    spacing: 0.7
+    placement: 1
+    tinted: 1
+    clusterSize: 3
+    clusterRadius: 0.9
+  - prefab: {fileID: 5213370476613447091, guid: 813fe3d0fad3b0449b24705b5e2ba156, type: 3}
+    count: 12
+    perFlower: 0
+    scaleRange: {x: 0.6, y: 1.2}
+    clearance: 1
+    spacing: 0.9
+    placement: 1
+    tinted: 1
+    clusterSize: 2
+    clusterRadius: 0.8
   - prefab: {fileID: 8286063943567412540, guid: 22a0667480b41904db2fd30ca63693e9, type: 3}
-    count: 8
-    scaleRange: {x: 0.7, y: 1.3}
+    count: 22
+    perFlower: 0
+    scaleRange: {x: 0.6, y: 1.3}
     clearance: 0.8
-    spacing: 1.6
+    spacing: 0.45
     placement: 0
     tinted: 0
+    clusterSize: 3
+    clusterRadius: 0.7
+  - prefab: {fileID: 1676662020566200234, guid: a7b58672241b1a245981609ffc6ed1df, type: 3}
+    count: 14
+    perFlower: 0.03
+    scaleRange: {x: 0.8, y: 1.2}
+    clearance: 0.7
+    spacing: 1.5
+    placement: 0
+    tinted: 0
+    clusterSize: 2
+    clusterRadius: 0.5
+  - prefab: {fileID: 8002703491626599960, guid: b95cc741030a43f47883d28dd386346d, type: 3}
+    count: 4
+    perFlower: 0
+    scaleRange: {x: 0.9, y: 1.15}
+    clearance: 1.3
+    spacing: 5
+    placement: 1
+    tinted: 0
+    clusterSize: 1
+    clusterRadius: 0
+  hiveBase: {fileID: 9130309408236967582, guid: c106ce510e5b5bc44b38dd5d74f87414, type: 3}
   hiveClearance: 1.6
   borderInset: 0.5
-  fencePost: {fileID: 3781143714786526811, guid: 32516ab6955a4324aa0e1f85c06ab4bb, type: 3}
-  fenceRail: {fileID: 7099071919518695920, guid: af80d8dfb9651794897fc6f4078c3de4, type: 3}
-  postSpacing: 1.5
+  borderDepth: 2.5
+  flowerFill: 1
+  fillReach: {x: 7, y: 8, z: 16}
+  fillScaleRange: {x: 0.8, y: 1.05}
   dryColor: {r: 0.66, g: 0.64, b: 0.55, a: 1}
+  dryStrength: 0.7

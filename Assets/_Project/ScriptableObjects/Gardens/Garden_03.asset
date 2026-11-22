@@ -12,106 +12,108 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b5f99387e33a2e49b4e26a3fa71acdd, type: 3}
   m_Name: Garden_03
   m_EditorClassIdentifier: Buzzfield.Flowers::Buzzfield.Flowers.GardenConfig
-  groundSize: {x: 12, y: 18}
-  tileGrid: {x: 12, y: 18}
-  hivePosition: {x: 0, y: -6.8}
+  viewSize: {x: 12, y: 24}
+  groundSize: {x: 32, y: 48}
+  tileGrid: {x: 32, y: 48}
+  hivePosition: {x: 0, y: -10.3}
   slots:
-  - position: {x: -1.5569341, y: -4.3890934}
+  - position: {x: -2.18, y: -11.23}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: 2.9511797, y: -3.1448698}
+  - position: {x: 2.62, y: -11.42}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -3.3164518, y: -2.921246}
+  - position: {x: 1.59, y: -7.6}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: 4.7040267, y: -4.786546}
+  - position: {x: -2.84, y: -8.34}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -4.8669076, y: -4.481232}
+  - position: {x: 4.13, y: -8.9}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -4.5009317, y: -3.2414832}
+  - position: {x: -5.33, y: -11.04}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -3.0992067, y: -1.3003546}
+  - position: {x: 5.31, y: -11.44}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: 1.7491983, y: 0.43158442}
+  - position: {x: -3.18, y: -5.53}
     type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -1.544886, y: 0.2343644}
-    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+  - position: {x: -0.53, y: -4.06}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -3.441195, y: -0.09453559}
-    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+  - position: {x: 3.03, y: -4.3}
+    type: {fileID: 11400000, guid: 1565b6a0417733842abb274311d7e7b3, type: 2}
     startsActive: 1
-  - position: {x: -5.0360775, y: 0.35457912}
+  - position: {x: 4.94, y: -1}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: 4.9431467, y: 0.034297913}
+  - position: {x: -5.5, y: 9.66}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: -0.033933252, y: 1.7426372}
+  - position: {x: -4.83, y: -1.97}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: 1.4608918, y: 2.0884657}
+  - position: {x: 3.77, y: 2.62}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: -1.4834119, y: 1.9386712}
+  - position: {x: -0.82, y: 7.27}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: -3.3674183, y: 1.9513444}
+  - position: {x: 6.42, y: 1.19}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: -4.5038404, y: 1.5626786}
+  - position: {x: 0.84, y: 0.04}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: -1.3133997, y: 3.6903322}
+  - position: {x: 2.49, y: 6.73}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: -3.1834142, y: 3.2381535}
+  - position: {x: -6.74, y: 3.03}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: 2.9784625, y: 3.5359406}
+  - position: {x: 5.81, y: -4.7}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: 4.5984974, y: 3.2504902}
+  - position: {x: 6.91, y: 10.13}
     type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
     startsActive: 0
-  - position: {x: -0.16239889, y: 4.736399}
+  - position: {x: -3.76, y: 0.92}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -7.31, y: 6.2}
+    type: {fileID: 11400000, guid: 6b1644bffbfc2e74690f6b946792bb76, type: 2}
+    startsActive: 0
+  - position: {x: -2.27, y: 4.12}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: -1.8565717, y: 5.121545}
+  - position: {x: -0.04, y: 11.48}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: 1.5586956, y: 4.777716}
+  - position: {x: 2.59, y: 10.67}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: 5.076476, y: 4.8876143}
+  - position: {x: 0.41, y: 3.63}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: -3.38452, y: 6.6883545}
+  - position: {x: -2.6, y: 10.9}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: -5.096011, y: 6.694895}
+  - position: {x: 5.43, y: 5.84}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: 0.058328886, y: 8.388488}
+  - position: {x: -5.92, y: -6.39}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: 1.3677602, y: 8.4168825}
+  - position: {x: -7.8, y: 11.39}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: -1.4109368, y: 8.440912}
+  - position: {x: -3.71, y: 6.45}
     type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
     startsActive: 0
-  - position: {x: -3.2821383, y: 8.1155615}
-    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
-    startsActive: 0
-  - position: {x: -4.803135, y: 8.294422}
-    type: {fileID: 11400000, guid: 9bcfec9bfff82234ea29f989f78b7fe5, type: 2}
-    startsActive: 0
+  flowerScale: 1
   gardenValueMultiplier: 9
   bloomInfluenceRadius: 2.5
   moveHoneyCost: 500000

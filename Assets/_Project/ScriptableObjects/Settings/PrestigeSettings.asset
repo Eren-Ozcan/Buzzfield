@@ -16,7 +16,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: dcada870fd1dc0041b1fc7778e4391bc, type: 2}
   - {fileID: 11400000, guid: a18f48943ebe3ab43b43b8753dc71ce4, type: 2}
   - {fileID: 11400000, guid: 9a42d4f1d20635a47b96521376ef7047, type: 2}
+  - {fileID: 11400000, guid: e4b36898cb568124584bf0d622feb393, type: 2}
+  - {fileID: 11400000, guid: 3834810aa06b3014b8db448313f48b96, type: 2}
+  - {fileID: 11400000, guid: 241fa225da9fe684f8051a5aa087e5c5, type: 2}
   loopValueBonus: 0.25
+  loopExtraFlowers: 40
+  maxFlowers: 500
+  fullSizeRoom: 1.8
+  minFlowerScale: 0.5
   moveUnlockBloom: 0.6
   jellyScale: 1
   jellyBase: 1000

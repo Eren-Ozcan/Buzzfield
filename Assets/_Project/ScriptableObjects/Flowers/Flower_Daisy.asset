@@ -18,4 +18,9 @@ MonoBehaviour:
   maxBeesTargeting: 2
   nectarToBloom: 70
   bloomedColor: {r: 1, g: 0.95, b: 0.55, a: 1}
+  headTint: {r: 1, g: 1, b: 1, a: 1}
   prefab: {fileID: 1629508541532098622, guid: aa33bee78839e1a4781d95234898fd10, type: 3}
+  variants:
+  - {fileID: 1629508541532098622, guid: aa33bee78839e1a4781d95234898fd10, type: 3}
+  - {fileID: 5351400368585950002, guid: ce966b181318c9947a086dc313a3cab4, type: 3}
+  - {fileID: 7172433012851571296, guid: 569278bb37fa29e419ab347536e6d25a, type: 3}

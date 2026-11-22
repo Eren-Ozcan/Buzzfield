@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 079ba7fe93191064a9a07a05fbb5a79f, type: 3}
+  m_Name: Flower_Poppy
+  m_EditorClassIdentifier: Buzzfield.Flowers::Buzzfield.Flowers.FlowerType
+  maxNectar: 58
+  regenPerSecond: 0.26
+  nectarValue: 50
+  maxBeesTargeting: 4
+  nectarToBloom: 350
+  bloomedColor: {r: 0.93, g: 0.33, b: 0.18, a: 1}
+  headTint: {r: 1, g: 1, b: 1, a: 1}
+  prefab: {fileID: 4692789373507693914, guid: 3f20ec91385325540a8aee5e5467c2f6, type: 3}
+  variants:
+  - {fileID: 4692789373507693914, guid: 3f20ec91385325540a8aee5e5467c2f6, type: 3}
+  - {fileID: 8193266625501400586, guid: e612d9b8ec84fdd4c9f50cc06eadec87, type: 3}
+  - {fileID: 8471954484661161808, guid: 74d040799ed114a4bb6aea012f783cb2, type: 3}
