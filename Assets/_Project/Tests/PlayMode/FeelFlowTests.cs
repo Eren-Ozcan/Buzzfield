@@ -88,9 +88,17 @@ namespace Buzzfield.Tests.PlayMode
             var hint = Object.FindAnyObjectByType<SwipeHintView>();
             Assert.That(hint.IsVisible);
             Assert.That(hint.IsHandSweeping);
+            // Watch longer than the pause between sweeps: the hand rests there, so a short wait
+            // that starts in the pause would see no movement.
             Vector2 first = hint.HandPosition;
-            yield return new WaitForSecondsRealtime(0.4f);
-            Assert.That(Vector2.Distance(first, hint.HandPosition), Is.GreaterThan(10f), "The hand moves.");
+            float moved = 0f;
+            float until = Time.realtimeSinceStartup + 1.2f;
+            while (moved <= 10f && Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+                moved = Mathf.Max(moved, Vector2.Distance(first, hint.HandPosition));
+            }
+            Assert.That(moved, Is.GreaterThan(10f), "The hand moves.");
 
             // Shaking a few flowers hides the hint and its hand for good.
             while (hint.IsVisible)
