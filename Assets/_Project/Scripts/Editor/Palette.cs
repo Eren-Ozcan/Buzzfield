@@ -61,9 +61,50 @@ namespace Buzzfield.Editor
         public const int Carpenter = 44;
         public const int CarpenterSheen = 45;
         public const int CarpenterWing = 46;
+        public const int PetalCream = 47;
+        public const int PetalShade = 48;
+        public const int DaisyCentre = 49;
+        public const int DaisyCentreDark = 50;
+        public const int LavenderLight = 51;
+        public const int LavenderDark = 52;
+        public const int OrchidPink = 53;
+        public const int OrchidPale = 54;
+        public const int OrchidLip = 55;
+        public const int DaisyYellow = 56;
+        public const int DaisyYellowShade = 57;
+        public const int DaisyPink = 58;
+        public const int DaisyPinkShade = 59;
+        public const int LavenderWhite = 60;
+        public const int LavenderWhiteDark = 61;
+        public const int LavenderPink = 62;
+        public const int LavenderPinkDark = 63;
+        public const int OrchidPurple = 64;
+        public const int OrchidPurplePale = 65;
+        public const int OrchidPurpleLip = 66;
+        public const int OrchidWhiteShade = 67;
+        public const int OrchidWhiteLip = 68;
+        public const int TulipRed = 69;
+        public const int TulipRedDark = 70;
+        public const int TulipYellow = 71;
+        public const int TulipYellowDark = 72;
+        public const int TulipPink = 73;
+        public const int TulipPinkDark = 74;
+        public const int PoppyRed = 75;
+        public const int PoppyRedDark = 76;
+        public const int PoppyOrange = 77;
+        public const int PoppyOrangeDark = 78;
+        public const int PoppyWhite = 79;
+        public const int PoppyWhiteShade = 80;
+        public const int PoppyCentre = 81;
+        public const int SunPetal = 82;
+        public const int SunPetalDeep = 83;
+        public const int SunCentre = 84;
+        public const int SunCentreDark = 85;
+        public const int SunRed = 86;
+        public const int SunRedDeep = 87;
 
         const int Columns = 8;
-        const int Rows = 8;
+        const int Rows = 16;
         const int SwatchPixels = 4;
         const string TexturePath = EditorAssets.Root + "/Textures/Palette.png";
 
@@ -116,6 +157,47 @@ namespace Buzzfield.Editor
             Hex(0x30223F), // Carpenter Bee
             Hex(0x7352B3), // Carpenter Bee sheen
             Hex(0xC9B8F2), // Carpenter Bee wings
+            Hex(0xFFF7E3), // daisy petals
+            Hex(0xE9D9B4), // daisy petals, back ring
+            Hex(0xFFC21F), // daisy centre
+            Hex(0xDE7F1C), // daisy centre, rim
+            Hex(0xB196F2), // lavender buds, light
+            Hex(0x7651C8), // lavender buds, dark
+            Hex(0xF263BC), // orchid petals
+            Hex(0xFFA6DA), // orchid sepals and buds
+            Hex(0xB01E77), // orchid lip
+            Hex(0xF7D54A), // yellow daisy petals
+            Hex(0xE0B12E), // yellow daisy petals, back ring
+            Hex(0xFFB4CE), // pink daisy petals
+            Hex(0xEC8FB2), // pink daisy petals, back ring
+            Hex(0xF3EEFF), // white lavender, light
+            Hex(0xD2C4F2), // white lavender, dark
+            Hex(0xF2A8DC), // pink lavender, light
+            Hex(0xC65FAA), // pink lavender, dark
+            Hex(0xB06FE8), // purple orchid petals
+            Hex(0xD8B6FB), // purple orchid sepals
+            Hex(0x5B228D), // purple orchid lip
+            Hex(0xEFE4F0), // white orchid sepals
+            Hex(0xE2589C), // white orchid lip
+            Hex(0xE5333B), // red tulip
+            Hex(0xAE1E2B), // red tulip, inner
+            Hex(0xFFD43B), // yellow tulip
+            Hex(0xE39E17), // yellow tulip, inner
+            Hex(0xFF93B6), // pink tulip
+            Hex(0xDA5784), // pink tulip, inner
+            Hex(0xEE3B2E), // red poppy
+            Hex(0xB5221A), // red poppy, shade
+            Hex(0xFF8A2A), // orange poppy
+            Hex(0xD85C13), // orange poppy, shade
+            Hex(0xFBF6EE), // white poppy
+            Hex(0xE3DBCE), // white poppy, shade
+            Hex(0x2B2433), // poppy centre
+            Hex(0xFFC928), // sunflower petals
+            Hex(0xF0961A), // sunflower petals, back ring
+            Hex(0x6B4321), // sunflower centre
+            Hex(0x43290F), // sunflower centre, rim
+            Hex(0xE2622B), // red sunflower petals
+            Hex(0xB23F1B), // red sunflower petals, back ring
         };
 
         /// <summary>Swatches in use; the rest of the texture is left white.</summary>
@@ -183,7 +265,7 @@ namespace Buzzfield.Editor
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.sRGBTexture = true;
-            // 16x16 pixels: readable costs nothing and lets tests check a mesh's colours.
+            // 32x64 pixels: readable costs nothing and lets tests check a mesh's colours.
             importer.isReadable = true;
             importer.SaveAndReimport();
             Debug.Log($"Created {TexturePath}");
