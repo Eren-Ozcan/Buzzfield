@@ -48,6 +48,23 @@ namespace Buzzfield.UI
 
         public bool IsButtonShown => buttonRoot.activeSelf;
 
+        /// <summary>The round hive button left of the goal pill, for the "show me" hint.</summary>
+        public RectTransform OpenButton => (RectTransform)openButton.transform;
+
+        /// <summary>The card of the species at <paramref name="index"/>, or null; where its reveal plays.</summary>
+        public RectTransform CardOf(int index)
+        {
+            for (int i = 0; i < cards.Length; i++)
+            {
+                if (cards[i].BeeIndex == index)
+                    return (RectTransform)cards[i].transform;
+            }
+            return null;
+        }
+
+        /// <summary>The species' name as the cards show it.</summary>
+        public static string NameOf(RareBee bee) => Name(bee);
+
         public bool IsBadgeShown => badge.activeSelf;
 
         /// <summary>The card waiting for its second tap; -1 when none.</summary>
@@ -85,7 +102,11 @@ namespace Buzzfield.UI
                 // Cards are built from the data; a card left over from older data is hidden.
                 card.gameObject.SetActive(known);
                 if (known)
+                {
                     card.Init(names[card.BeeIndex], Press);
+                    int index = card.BeeIndex;
+                    card.SetRefusalReason(() => RefusalReason(index));
+                }
             }
 
             AddListener(openButton, OpenFromButton);
@@ -218,6 +239,19 @@ namespace Buzzfield.UI
             : RareBeeCardView.State.Buyable;
 
         private string CostLabel(int index, long cost) => index == confirmingIndex ? Strings.ConfirmSpend : cost.ToString();
+
+        /// <summary>Why a card refuses a tap: its garden is not reached, it is maxed, or Dewdrops are short.</summary>
+        private string RefusalReason(int index)
+        {
+            if (rareBees == null || index < 0 || index >= rareBees.Count)
+                return null;
+            if (!rareBees.IsAvailable(index, GardenNumber))
+                return string.Format(Strings.RareBeeLockedFormat, rareBees.Bees[index].UnlockGarden);
+            if (rareBees.IsMaxed(index))
+                return Strings.MaxedReason;
+            long missing = rareBees.NextCost(index) - dew.Balance;
+            return missing > 0 ? string.Format(Strings.NeedDewFormat, missing) : null;
+        }
 
         /// <summary>A card's button: a big spend asks for a second tap first, then the step is paid for.</summary>
         private bool Press(int index)

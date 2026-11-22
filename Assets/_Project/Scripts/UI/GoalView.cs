@@ -25,11 +25,8 @@ namespace Buzzfield.UI
         [Tooltip("Dewdrops the goal pays, on the right end of the pill; hidden for goals without any.")]
         [SerializeField] private GameObject dewBadge;
         [SerializeField] private TMP_Text dewText;
-        [Tooltip("Scale swing of the breathing while the goal waits to be claimed.")]
-        [SerializeField, Min(0f)] private float pulseAmount = 0.05f;
-        [SerializeField, Min(0.1f)] private float pulsePeriod = 1.1f;
-
         private Func<bool> claim;
+        private UiFeedbackSettings feedback;
         private bool hasGoal;
         private bool done;
         private GoalKind shownKind;
@@ -46,10 +43,21 @@ namespace Buzzfield.UI
         /// <summary>Screen position of the pill, where the claimed honey flies from.</summary>
         public RectTransform Pill => (RectTransform)button.transform;
 
+        /// <summary>
+        /// The pill may breathe while its reward waits; off when something else has the one pulse
+        /// (the swipe hint, a "show me" hint), a panel is open or the player reduced motion.
+        /// </summary>
+        public bool PulseAllowed { get; set; } = true;
+
+        /// <summary>The pill breathes now.</summary>
+        public bool IsPulsing => IsClaimable && PulseAllowed && feedback != null;
+
         /// <param name="tryClaim">Claims the goal; true when it went through.</param>
-        public void Init(Func<bool> tryClaim)
+        /// <param name="feedbackSettings">The breathing's size and pace.</param>
+        public void Init(Func<bool> tryClaim, UiFeedbackSettings feedbackSettings)
         {
             claim = tryClaim;
+            feedback = feedbackSettings;
             button.onClick.RemoveListener(HandleClick);
             button.onClick.AddListener(HandleClick);
         }
@@ -98,9 +106,8 @@ namespace Buzzfield.UI
         {
             if (!IsClaimable)
                 return;
-            float wave = Mathf.Sin(Time.unscaledTime * (2f * Mathf.PI / pulsePeriod));
             // The holder breathes; the button itself keeps its press feel.
-            root.transform.localScale = Vector3.one * (1f + pulseAmount * wave);
+            root.transform.localScale = IsPulsing ? Vector3.one * feedback.Breath(Time.unscaledTime) : Vector3.one;
         }
 
         private void HandleClick()

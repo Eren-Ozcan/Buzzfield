@@ -5,14 +5,13 @@ namespace Buzzfield.UI
     /// <summary>
     /// "Swipe across the flowers" hint: a pill above the bottom bar that breathes gently, and a
     /// hand that sweeps across the flowers, fades out and starts again. The game gives the sweep
-    /// in screen pixels and hides the hint for good once the player has shaken a few flowers.
+    /// in screen pixels and hides the hint for good once the player has shaken a few flowers. The pill
+    /// breathes only while it has the one pulse (<see cref="PulseAllowed"/>); the hand always sweeps,
+    /// since it is the lesson itself.
     /// </summary>
     public sealed class SwipeHintView : MonoBehaviour
     {
         [SerializeField] private GameObject panel;
-        [Tooltip("Scale swing of the breathing (0.04 = 4%).")]
-        [SerializeField, Min(0f)] private float pulseAmount = 0.04f;
-        [SerializeField, Min(0.1f)] private float pulsePeriod = 1.6f;
 
         [Header("Hand")]
         [Tooltip("Full-screen layer the hand moves in; hidden with the hint.")]
@@ -29,6 +28,15 @@ namespace Buzzfield.UI
         private float cycle;
 
         public bool IsVisible => panel.activeSelf;
+
+        /// <summary>The breathing's size and pace; set by the game.</summary>
+        public UiFeedbackSettings Feedback { get; set; }
+
+        /// <summary>The pill may breathe (it has the one pulse and motion is not reduced).</summary>
+        public bool PulseAllowed { get; set; } = true;
+
+        /// <summary>The pill breathes now.</summary>
+        public bool IsPulsing => panel.activeSelf && PulseAllowed && Feedback != null;
 
         /// <summary>The hand is sweeping now (the hint shows and has a path).</summary>
         public bool IsHandSweeping => panel.activeSelf && hasPath && handLayer != null && handLayer.gameObject.activeSelf;
@@ -66,8 +74,7 @@ namespace Buzzfield.UI
         {
             if (!panel.activeSelf)
                 return;
-            float wave = Mathf.Sin(Time.unscaledTime * (2f * Mathf.PI / pulsePeriod));
-            panel.transform.localScale = Vector3.one * (1f + pulseAmount * wave);
+            panel.transform.localScale = IsPulsing ? Vector3.one * Feedback.Breath(Time.unscaledTime) : Vector3.one;
 
             if (!hasPath || hand == null)
                 return;
