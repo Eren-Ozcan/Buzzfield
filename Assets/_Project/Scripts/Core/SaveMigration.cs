@@ -13,9 +13,10 @@ namespace Buzzfield.Core
         /// 1: first release layout (Phase 4). 2: store entitlements. 3: Queen abilities by id. 4: shaken
         /// flower count. 5: player settings, goal index and the first-return gift. 6: Dewdrops and the
         /// endless goals' starting count. 7: Dewdrop honey boosts and the granted store orders. 8: the
-        /// daily login streak and the butterfly's Dewdrops pouch. 9: rare bee levels by id.
+        /// daily login streak and the butterfly's Dewdrops pouch. 9: rare bee levels by id. 10: the
+        /// reduce motion setting and the "show me" hints already seen.
         /// </summary>
-        public const int CurrentVersion = 9;
+        public const int CurrentVersion = 10;
 
         /// <summary>
         /// Upgrades a loaded save in place; returns true when anything changed.
@@ -69,8 +70,28 @@ namespace Buzzfield.Core
             // Version 9 adds the rare bees. None could join before it; Normalize has already filled
             // the empty array, and a player past the first Queen move finds the free one waiting.
 
+            // Version 10 adds settings.reduceMotion (off, JsonUtility's false is right) and the hints
+            // already seen. A player who already used a feature does not need its hint.
+            if (savedVersion < 10)
+                data.tutorialsDone = SeenTutorials(data);
+
             data.saveVersion = CurrentVersion;
             return true;
+        }
+
+        /// <summary>The "show me" hints an older save no longer needs: features the player has used.</summary>
+        public static int SeenTutorials(SaveData data)
+        {
+            int mask = 0;
+            if (data.beesBought > 0 || data.speedLevel > 0 || data.honeyValueLevel > 0 || data.movesMade > 0)
+                mask = Tutorials.MarkDone(mask, Tutorial.FirstUpgrade);
+            if (data.stats.beesEvolved > 0)
+                mask = Tutorials.MarkDone(mask, Tutorial.FirstEvolve);
+            if (data.rareBees.Length > 0)
+                mask = Tutorials.MarkDone(mask, Tutorial.Hive);
+            if (data.movesMade > 0)
+                mask = Tutorials.MarkDone(mask, Tutorial.QueenMove);
+            return mask;
         }
     }
 }

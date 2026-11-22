@@ -243,6 +243,28 @@ namespace Buzzfield.Tests.EditMode
         }
 
         [Test]
+        public void Migration_VersionTen_MarksHintsForFeaturesAlreadyUsed()
+        {
+            SaveData data = JsonUtility.FromJson<SaveData>("{\"saveVersion\":9,\"beesBought\":3,\"stats\":{\"beesEvolved\":2}}");
+
+            Assert.That(SaveMigration.Upgrade(data, 9));
+            Assert.That(data.saveVersion, Is.EqualTo(SaveMigration.CurrentVersion));
+            Assert.That(Tutorials.IsDone(data.tutorialsDone, Tutorial.FirstUpgrade));
+            Assert.That(Tutorials.IsDone(data.tutorialsDone, Tutorial.FirstEvolve));
+            Assert.That(Tutorials.IsDone(data.tutorialsDone, Tutorial.Hive), Is.False);
+            Assert.That(Tutorials.IsDone(data.tutorialsDone, Tutorial.QueenMove), Is.False);
+            Assert.That(data.settings.reduceMotion, Is.False);
+        }
+
+        [Test]
+        public void Migration_VersionTen_ANewPlayerSeesEveryHint()
+        {
+            SaveData data = JsonUtility.FromJson<SaveData>("{\"saveVersion\":9}");
+            Assert.That(SaveMigration.Upgrade(data, 9));
+            Assert.That(data.tutorialsDone, Is.Zero);
+        }
+
+        [Test]
         public void Migration_VersionTwo_DropsTheOldAbilityList()
         {
             // A version 2 save wrote the unused index-based list; the id-keyed field is missing.

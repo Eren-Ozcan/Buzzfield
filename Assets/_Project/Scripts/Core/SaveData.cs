@@ -63,6 +63,8 @@ namespace Buzzfield.Core
         public bool musicOn = true;
         public bool soundOn = true;
         public VibrationMode vibration = VibrationMode.All;
+        /// <summary>Calmer interface: no breathing, wiggles or confetti, smaller pops.</summary>
+        public bool reduceMotion;
     }
 
     /// <summary>
@@ -130,6 +132,8 @@ namespace Buzzfield.Core
         /// <summary>Rare bee levels by species id; species not listed have not joined (level 0).</summary>
         public AbilityLevel[] rareBees;
         public PlayerSettings settings = new PlayerSettings();
+        /// <summary>"Show me" hints already seen, one <see cref="Tutorial"/> bit each.</summary>
+        public int tutorialsDone;
 
         // Offline earnings
         /// <summary>Theoretical honey per second at save time, paid (times efficiency) while away.</summary>
