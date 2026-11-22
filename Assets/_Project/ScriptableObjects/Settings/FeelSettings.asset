@@ -1,0 +1,116 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81fc32be24bd71f4a840eb9a09717af2, type: 3}
+  m_Name: FeelSettings
+  m_EditorClassIdentifier: Buzzfield.Game::Buzzfield.Game.FeelSettings
+  tiers:
+  - tier: 0
+    haptic: 1
+    sparkle: 0
+    sparkles: 0
+  - tier: 1
+    haptic: 1
+    sparkle: 1
+    sparkles: 8
+  - tier: 2
+    haptic: 2
+    sparkle: 1
+    sparkles: 10
+  - tier: 3
+    haptic: 3
+    sparkle: 1
+    sparkles: 16
+  events:
+  - feelEvent: 0
+    tier: 0
+    hasSound: 1
+    sound: 1
+  - feelEvent: 1
+    tier: 0
+    hasSound: 0
+    sound: 0
+  - feelEvent: 2
+    tier: 1
+    hasSound: 1
+    sound: 4
+  - feelEvent: 3
+    tier: 1
+    hasSound: 1
+    sound: 5
+  - feelEvent: 4
+    tier: 1
+    hasSound: 0
+    sound: 0
+  - feelEvent: 5
+    tier: 1
+    hasSound: 1
+    sound: 6
+  - feelEvent: 6
+    tier: 1
+    hasSound: 1
+    sound: 12
+  - feelEvent: 7
+    tier: 2
+    hasSound: 1
+    sound: 18
+  - feelEvent: 8
+    tier: 3
+    hasSound: 1
+    sound: 16
+  - feelEvent: 9
+    tier: 3
+    hasSound: 1
+    sound: 17
+  - feelEvent: 10
+    tier: 3
+    hasSound: 1
+    sound: 5
+  - feelEvent: 11
+    tier: 2
+    hasSound: 1
+    sound: 12
+  - feelEvent: 12
+    tier: 2
+    hasSound: 1
+    sound: 20
+  - feelEvent: 13
+    tier: 2
+    hasSound: 1
+    sound: 20
+  - feelEvent: 14
+    tier: 2
+    hasSound: 1
+    sound: 14
+  - feelEvent: 15
+    tier: 2
+    hasSound: 1
+    sound: 14
+  - feelEvent: 16
+    tier: 2
+    hasSound: 1
+    sound: 15
+  - feelEvent: 17
+    tier: 2
+    hasSound: 1
+    sound: 13
+  - feelEvent: 18
+    tier: 2
+    hasSound: 1
+    sound: 15
+  - feelEvent: 19
+    tier: 2
+    hasSound: 0
+    sound: 0
+  - feelEvent: 20
+    tier: 2
+    hasSound: 1
+    sound: 13
