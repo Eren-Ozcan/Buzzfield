@@ -32,8 +32,39 @@ namespace Buzzfield.Economy
 
         public float MoveUnlockBloom => settings.MoveUnlockBloom;
 
-        public GardenConfig CurrentGarden =>
-            settings.Gardens[PrestigeMath.ConfigIndex(GardenIndex, settings.Gardens.Count)];
+        /// <summary>
+        /// The garden being played. Past the last authored garden it repeats with more flowers each
+        /// loop (<see cref="PrestigeSettings.LoopExtraFlowers"/>, up to <see cref="PrestigeSettings.MaxFlowers"/>):
+        /// a copy laid out again from the garden's own seed, so a loop always gets the same slots.
+        /// </summary>
+        public GardenConfig CurrentGarden
+        {
+            get
+            {
+                GardenConfig authored = settings.Gardens[PrestigeMath.ConfigIndex(GardenIndex, settings.Gardens.Count)];
+                int loops = GardenIndex - (settings.Gardens.Count - 1);
+                int total = Math.Min(settings.MaxFlowers, authored.Slots.Count + Math.Max(0, loops) * settings.LoopExtraFlowers);
+                if (loops <= 0 || total <= authored.Slots.Count)
+                    return authored;
+                if (grown == null || grownIndex != GardenIndex)
+                {
+                    if (grown != null)
+                    {
+                        if (UnityEngine.Application.isPlaying)
+                            UnityEngine.Object.Destroy(grown);
+                        else
+                            UnityEngine.Object.DestroyImmediate(grown);
+                    }
+                    grown = authored.Grown(total, authored.DecorSeed * 7919 + loops,
+                        GardenLayout.CrowdScale(total, authored.ViewSize, settings.FullSizeRoom, settings.MinFlowerScale));
+                    grownIndex = GardenIndex;
+                }
+                return grown;
+            }
+        }
+
+        private GardenConfig grown;
+        private int grownIndex = -1;
 
         /// <summary>Extra factor on garden value and move cost once the last authored garden repeats.</summary>
         public double LoopMultiplier => PrestigeMath.LoopMultiplier(GardenIndex, settings.Gardens.Count, settings.LoopValueBonus);

@@ -12,6 +12,14 @@ namespace Buzzfield.Economy
         [SerializeField] private List<GardenConfig> gardens = new List<GardenConfig>();
         [Tooltip("Extra garden value per loop past the last authored garden (0.25 = +25%).")]
         [SerializeField, Min(0f)] private float loopValueBonus = 0.25f;
+        [Tooltip("Flowers each loop adds to the last authored garden.")]
+        [SerializeField, Min(0)] private int loopExtraFlowers = 40;
+        [Tooltip("Most flowers a looped garden grows to.")]
+        [SerializeField, Min(1)] private int maxFlowers = 500;
+        [Tooltip("Room (world units) a flower patch has at full size; crowded gardens draw them smaller.")]
+        [SerializeField, Min(0.1f)] private float fullSizeRoom = 1.8f;
+        [Tooltip("Smallest scale of a flower patch in the most crowded garden.")]
+        [SerializeField, Range(0.2f, 1f)] private float minFlowerScale = 0.5f;
 
         [Header("Move the Queen")]
         [Tooltip("Bloom fraction that unlocks the move.")]
@@ -27,6 +35,10 @@ namespace Buzzfield.Economy
 
         public IReadOnlyList<GardenConfig> Gardens => gardens;
         public float LoopValueBonus => loopValueBonus;
+        public int LoopExtraFlowers => loopExtraFlowers;
+        public int MaxFlowers => maxFlowers;
+        public float FullSizeRoom => fullSizeRoom;
+        public float MinFlowerScale => minFlowerScale;
         public float MoveUnlockBloom => moveUnlockBloom;
         public float JellyScale => jellyScale;
         public double JellyBase => jellyBase;
