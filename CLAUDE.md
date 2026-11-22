@@ -85,21 +85,33 @@ string lives in `Buzzfield.Core.Strings`.
     of the goal pill (both in the `UnderBar` layout row) or a tap on the hive; spends above
     `confirmAbove` take a second tap; `rare_bee` is logged. A new species is a `RareBee` asset in the
     list (reusing an effect), a name in `Strings` and `HivePanelView.Name`, and a rebuilt scene.
-  - Garden look: each flower slot is a patch prefab (`FlowerPatch_*`), and `GardenDecor` (grass,
-    bushes, stones, fence) is laid out from the garden's seed and merged per material by
-    `GardenDecorView` when the garden spawns. Placeholder meshes are flat-shaded low-poly, built by
-    the editor `LowPolyBuilder` into `Assets/_Project/Meshes/`.
+  - Garden look: the screen shows a piece of a larger garden, with no fence or plot edge. The camera
+    frames `GardenConfig.viewSize` (12x24, the whole phone screen between the HUD rows; the hive sits at
+    the bottom middle); the ground (`groundSize`, its bloom tiles and decor) runs past the screen on every
+    shape. `GardenLayout` lays the slots out like a meadow (dart throwing, kinds in small mixed patches,
+    the slots nearest the hive open first); *Buzzfield > Gardens > Lay Out Flowers Again* rewrites the
+    authored gardens from `DefaultDataCreator.GardenSpecs`. Six authored gardens (16, 24, 32, 64, 120, 200
+    flowers; Tulip, Poppy and Sunflower arrive with gardens 4-6); past the last one every loop adds
+    `PrestigeSettings.loopExtraFlowers` up to `maxFlowers` (`PrestigeManager.CurrentGarden` builds the copy
+    with `GardenConfig.Grown`). Crowded gardens draw smaller patches (`flowerScale`, `GardenLayout.CrowdScale`).
+    Each kind has looks (`FlowerType.variants`, picked per slot by `PrefabFor`): the same model in other
+    palette colours, built by `FlowerModels`. `GardenDecor` scatters grass and stones in clumps over the
+    whole ground, bushes in a band just outside the view area, and non-interactive fill flowers as dense
+    as the garden's own around the play area (under the HUD); it is laid out from the garden's seed and
+    merged per material by `GardenDecorView`. Placeholder meshes are flat-shaded low-poly, built by the
+    editor `LowPolyBuilder` into `Assets/_Project/Meshes/`. *Buzzfield > Render Garden Preview* renders
+    every authored garden in bloom; `GardenPreviewShots` (explicit PlayMode test) does it with the HUD.
   - Bees and hive follow the Flow concept art (`pictures/buzzfield/masters/flow/`): `CharacterModels`
     builds them as one mesh each (the rare bees on the Worker's shape), coloured through the `Palette`
-    texture (64 swatches, 8x8), so every bee is a single renderer on the shared `Palette` material. A
+    texture (128 swatches, 8x16), so every bee is a single renderer on the shared `Palette` material. A
     palette layout change rebuilds the palette meshes in place on Create Default Data
     (`RefreshPaletteMeshes`). *Buzzfield > Render Model Sheet* (`ModelSheet`,
     batchmode `-executeMethod Buzzfield.Editor.ModelSheet.RenderToFiles -quit`, output in
-    `BZ_SHOT_DIR` or `Temp/ModelSheet`) renders the bees, the rare bees, hive, flower patches and the
+    `BZ_SHOT_DIR` or `Temp/ModelSheet`) renders the bees, the rare bees, hive, every flower kind in every look and the
     butterfly with its pouch up close.
   - Around every garden: `Scenery.prefab` (`SceneryModels`, one palette mesh: meadow flat under and
-    in front of the garden, hills behind, trees, rocks, wildflowers, stepping stones), tinted from
-    faded to full by `SceneryView` as the garden blooms; the camera still frames the garden only.
+    in front of the garden ground, hills behind it, trees, rocks, wildflowers), tinted from faded to
+    full by `SceneryView` as the garden blooms; on screen only the far hills show behind the top HUD.
     The scene has soft main-light shadows (modelled art casts them), linear fog for the far hills
     and a global post volume (`GardenPost.asset`: colour adjustments, white balance, vignette).
   - `Ads/` (`Buzzfield.Ads`): `AdManager` and `StoreManager` over `IAdService`/`IConsentService`/
