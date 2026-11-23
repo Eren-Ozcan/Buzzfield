@@ -9,8 +9,9 @@ using UnityEngine;
 namespace Buzzfield.Platform
 {
     /// <summary>
-    /// Firebase Analytics and Crashlytics. Starts in the background; events logged before
-    /// that are queued. On Android/iOS players only (<see cref="PlatformServices.UseDeviceServices"/>),
+    /// Firebase Analytics and Crashlytics. Starts in the background; analytics stays off and
+    /// events are queued until Firebase is up and the consent flow has answered, so nothing is
+    /// sent before the player's choice is known. On Android/iOS players only (<see cref="PlatformServices.UseDeviceServices"/>),
     /// so the editor, play mode tests and desktop players never touch the network. Ad revenue
     /// arrives as the ad_impression event Analytics logs by itself once AdMob is linked to Firebase, so the game never logs its own ad_impression.
     /// </summary>
@@ -21,6 +22,7 @@ namespace Buzzfield.Platform
         private static readonly Queue<KeyValuePair<string, Parameter[]>> Queued = new Queue<KeyValuePair<string, Parameter[]>>();
         private static bool started;
         private static bool ready;
+        private static bool sending;
         private static TcfConsent? pendingConsent;
 
         private static bool Enabled => PlatformServices.UseDeviceServices;
@@ -40,7 +42,8 @@ namespace Buzzfield.Platform
                 try
                 {
                     // Both settings persist on the device, so they are written every launch.
-                    FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
+                    // Analytics comes on in ApplyConsent, once the consent flow has answered.
+                    FirebaseAnalytics.SetAnalyticsCollectionEnabled(false);
                     Crashlytics.IsCrashlyticsCollectionEnabled = true;
                     Crashlytics.ReportUncaughtExceptionsAsFatal = true;
                     FirebaseAnalytics.SetUserProperty("build", Debug.isDebugBuild ? "dev" : "release");
@@ -54,11 +57,6 @@ namespace Buzzfield.Platform
                 }
                 ready = true;
                 ApplyConsent();
-                while (Queued.Count > 0)
-                {
-                    KeyValuePair<string, Parameter[]> e = Queued.Dequeue();
-                    FirebaseAnalytics.LogEvent(e.Key, e.Value);
-                }
             });
         }
 
@@ -66,8 +64,7 @@ namespace Buzzfield.Platform
         public static void SetConsent(TcfConsent consent)
         {
             pendingConsent = consent;
-            if (ready)
-                ApplyConsent();
+            ApplyConsent();
         }
 
         /// <summary>Logs one analytics event; values are long, double or string.</summary>
@@ -78,7 +75,7 @@ namespace Buzzfield.Platform
             var list = new Parameter[parameters.Length];
             for (int i = 0; i < parameters.Length; i++)
                 list[i] = ToParameter(parameters[i].key, parameters[i].value);
-            if (ready)
+            if (sending)
                 FirebaseAnalytics.LogEvent(name, list);
             else if (Queued.Count < MaxQueued)
                 Queued.Enqueue(new KeyValuePair<string, Parameter[]>(name, list));
@@ -97,7 +94,7 @@ namespace Buzzfield.Platform
 
         private static void ApplyConsent()
         {
-            if (!pendingConsent.HasValue)
+            if (!ready || !pendingConsent.HasValue)
                 return;
             TcfConsent c = pendingConsent.Value;
             FirebaseAnalytics.SetConsent(new Dictionary<ConsentType, ConsentStatus>
@@ -107,6 +104,15 @@ namespace Buzzfield.Platform
                 { ConsentType.AdUserData, c.AdUserData ? ConsentStatus.Granted : ConsentStatus.Denied },
                 { ConsentType.AdPersonalization, c.AdPersonalization ? ConsentStatus.Granted : ConsentStatus.Denied },
             });
+            if (sending)
+                return;
+            FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
+            sending = true;
+            while (Queued.Count > 0)
+            {
+                KeyValuePair<string, Parameter[]> e = Queued.Dequeue();
+                FirebaseAnalytics.LogEvent(e.Key, e.Value);
+            }
         }
 
         private static Parameter ToParameter(string key, object value)
