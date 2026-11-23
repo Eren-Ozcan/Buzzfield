@@ -10,9 +10,9 @@ namespace Buzzfield.Platform
 {
     /// <summary>
     /// Firebase Analytics and Crashlytics. Starts in the background; events logged before
-    /// that are queued. Off in the editor, so play mode and the tests never touch the
-    /// network. Ad revenue arrives as the ad_impression event Analytics logs by itself once
-    /// AdMob is linked to Firebase, so the game never logs its own ad_impression.
+    /// that are queued. On Android/iOS players only (<see cref="PlatformServices.UseDeviceServices"/>),
+    /// so the editor, play mode tests and desktop players never touch the network. Ad revenue
+    /// arrives as the ad_impression event Analytics logs by itself once AdMob is linked to Firebase, so the game never logs its own ad_impression.
     /// </summary>
     public static class FirebaseServices
     {
@@ -23,7 +23,7 @@ namespace Buzzfield.Platform
         private static bool ready;
         private static TcfConsent? pendingConsent;
 
-        private static bool Enabled => !Application.isEditor;
+        private static bool Enabled => PlatformServices.UseDeviceServices;
 
         public static void Start()
         {
