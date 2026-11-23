@@ -94,6 +94,16 @@ even when a step fails.
 
 ## Found and fixed by these tests
 
+- **Desktop players failed before the first frame.** The PC renderer still carried the template's
+  SSAO feature, whose resources the player build strips, and Firebase started on every player
+  except the editor and asked for a desktop config file that does not exist. SSAO is off (the
+  mobile renderer never had it, so the editor now looks like the phone) and Firebase starts only
+  where `PlatformServices.UseDeviceServices` holds. With both fixed the three `PerformanceTests` pass
+  in a Windows player (2026-11-23): no managed heap growth in the game ticks on the first garden
+  (one 4 KB page in 300 frames on 500 flowers), the remaining 388 B a frame is the same with no
+  game scene, game tick median 0.15 ms with 150 bees. On the phone (POT-LX1, development APK with
+  `google-services.json`) every device step passed and Analytics and Crashlytics started; first
+  frame 2.9 s after a cold start, 116 ms back from home, PSS 357-407 MB.
 - **Store prices drew boxes.** The text font is a static ASCII atlas, and the store's localized
   price carries signs it lacks (lira, euro, pound, rupee) and no-break spaces, so in most
   countries the buy button showed boxes. `PriceLabel` now keeps the price when the font can draw
