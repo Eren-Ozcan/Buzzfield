@@ -19,12 +19,16 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Google Analytics linked to the Firebase project (property 556653411, account 409352671) | done 2026-09-29 |
 | AdMob app linked to Firebase (ad revenue in Analytics) | todo |
 | Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; add the Play app signing SHA-1 once it exists |
-| Play Console app created | todo |
+| Play Console app created (app id `4973633463429436317`, game, free, en-US) | done 2026-11-23 |
 | Internal test release uploaded (registers the package for developer verification) | todo |
 | In-app products created in Play Console | todo |
 | Store listing text | ready (below) |
 | Store graphics | rendered from the game once bees and hive match the Flow concepts (`pictures/buzzfield/masters/flow/`) |
-| Content rating, target audience, data safety, ads declaration | todo |
+| App content done 2026-11-23: ads (yes), sign-in (none needed), advertising ID (yes: analytics, advertising, fraud prevention), government / finance / health (none), trader (yes, Terms `https://yilkgames.com/privacy-policy/#terms`) | saved, goes to review with the first release |
+| Content rating (IARC, contact yilkgamesstudio@gmail.com): no violence, fear, sex, gambling, language, drugs, crude humour; digital purchases yes, no random paid items, no trading, no chat, no location sharing. Result: Google Play 3+, PEGI 3, ESRB Everyone, USK 0, ClassInd 14+ | done 2026-11-23 |
+| Privacy policy URL, data safety, target audience | todo, after the privacy policy row below |
+| Buzzfield in the yilkgames.com privacy policy and account deletion page (ads, Firebase Analytics + Crashlytics, Play Billing, Delete my data), then deploy | todo, before data safety and the privacy policy URL; the site had another session's uncommitted edits on 2026-11-23 |
+| Target audience (studio default 13+: 13-15, 16-17, 18+; under 13 brings the Families policy) | todo, decide together with the privacy policy row above |
 | Closed test with 12+ testers for 14+ days | todo |
 | yilkgames.com game card | waiting for card art |
 
