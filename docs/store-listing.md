@@ -13,11 +13,12 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Upload key (`android-keystore/`, backup in pictures) | done 2026-09-29, SHA-1 `D8:AA:D7:2C:56:5C:8C:56:7D:AE:45:92:99:D4:F0:BC:FA:19:74:07` |
 | Release AAB (`Buzzfield > Android > Build Release AAB`) | todo |
 | AdMob app, rewarded + interstitial units, 2/hour cap on the interstitial | done 2026-09-29 |
-| AdMob GDPR message | todo |
+| AdMob GDPR message | todo, after the privacy policy row (the message form asks for the app's privacy policy URL) |
 | Firebase project `buzzfield-bloom-idle`, Android app, upload + debug SHA-1 | done 2026-09-29 |
 | `Assets/google-services.json` (download from Firebase, backup in pictures) | done 2026-11-23 (`firebase apps:sdkconfig`) |
 | Google Analytics linked to the Firebase project (property 556653411, account 409352671) | done 2026-09-29 |
-| AdMob app linked to Firebase (ad revenue in Analytics) | todo |
+| GA4 retention 14 months (event and user data); BigQuery daily export (sandbox, no streaming, no ad IDs); project in the `GAMES` list of the analytics archive script | checked 2026-11-23 |
+| AdMob app linked to Firebase (ad revenue in Analytics) | done 2026-11-23 |
 | Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; add the Play app signing SHA-1 once it exists |
 | Play Console app created (app id `4973633463429436317`, game, free, en-US) | done 2026-11-23 |
 | Internal test release uploaded (registers the package for developer verification) | todo |
