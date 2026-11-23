@@ -27,9 +27,10 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Store graphics | rendered from the game once bees and hive match the Flow concepts (`pictures/buzzfield/masters/flow/`) |
 | App content done 2026-11-23: ads (yes), sign-in (none needed), advertising ID (yes: analytics, advertising, fraud prevention), government / finance / health (none), trader (yes, Terms `https://yilkgames.com/privacy-policy/#terms`) | saved, goes to review with the first release |
 | Content rating (IARC, contact yilkgamesstudio@gmail.com): no violence, fear, sex, gambling, language, drugs, crude humour; digital purchases yes, no random paid items, no trading, no chat, no location sharing. Result: Google Play 3+, PEGI 3, ESRB Everyone, USK 0, ClassInd 14+ | done 2026-11-23 |
-| Privacy policy URL, data safety, target audience | todo, after the privacy policy row below |
-| Buzzfield in the yilkgames.com privacy policy and account deletion page (ads, Firebase Analytics + Crashlytics, Play Billing, Delete my data), then deploy | todo, before data safety and the privacy policy URL; the site had another session's uncommitted edits on 2026-11-23 |
-| Target audience (studio default 13+: 13-15, 16-17, 18+; under 13 brings the Families policy) | todo, decide together with the privacy policy row above |
+| Privacy policy URL `https://yilkgames.com/privacy-policy/` | saved 2026-11-23 |
+| Data safety, target audience | todo |
+| Buzzfield in the yilkgames.com privacy policy and account deletion page (ads, Firebase Analytics + Crashlytics, Play Billing, Delete my data), then deploy | done 2026-11-23, live; analytics now waits for the consent answer (`FirebaseServices`) as the policy says |
+| Target audience: 13+ (13-15, 16-17, 18+); under 13 would bring the Families policy (age gate, child-directed ads), which the game does not have | decided 2026-11-23, not yet entered |
 | Closed test with 12+ testers for 14+ days | todo |
 | yilkgames.com game card | waiting for card art |
 
