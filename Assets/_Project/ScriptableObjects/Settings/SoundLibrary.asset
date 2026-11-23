@@ -15,7 +15,9 @@ MonoBehaviour:
   effects:
   - id: 0
     bus: 1
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 05356eb28ca89d349b54afb7f10f87f0, type: 3}
+    - {fileID: 8300000, guid: 49ca7228885a61244acee83239009834, type: 3}
     volume: 0.6
     maxPerSecond: 12
     pitchJitter: 0.04
@@ -45,7 +47,9 @@ MonoBehaviour:
     pitchJitter: 0.05
   - id: 5
     bus: 0
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: cb76641fde80eba4bbdef0c07e59c3db, type: 3}
+    - {fileID: 8300000, guid: 916e1e674a777e5418e872376d94ec41, type: 3}
     volume: 0.8
     maxPerSecond: 8
     pitchJitter: 0.06
@@ -57,19 +61,24 @@ MonoBehaviour:
     pitchJitter: 0
   - id: 7
     bus: 0
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 18b1a88a73612b144879df91c47817bc, type: 3}
+    - {fileID: 8300000, guid: bf8bd510a8edd6d47887c323f34d9e20, type: 3}
     volume: 0.35
     maxPerSecond: 4
     pitchJitter: 0.08
   - id: 8
     bus: 0
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 35624240d5b4d194586205945a3f216a, type: 3}
+    - {fileID: 8300000, guid: 537dfdc65cb013e48a56f10fa77ffbcf, type: 3}
     volume: 0.7
     maxPerSecond: 8
     pitchJitter: 0.06
   - id: 9
     bus: 0
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: e12b2e39f61aa5a49969c3e08b8a6577, type: 3}
     volume: 0.8
     maxPerSecond: 6
     pitchJitter: 0
