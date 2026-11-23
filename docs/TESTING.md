@@ -128,9 +128,6 @@ even when a step fails.
 
 ## Known gaps
 
-- **Firebase does not start in local builds**: `Assets/google-services.json` has not been
-  downloaded yet (see `C:\Projects\pictures\STUDIO.md`), so Analytics and Crashlytics stay off
-  and the device pass notes it.
 - **No memory budget** is set for this game yet; the device pass reports PSS without judging it.
 - **Real purchases and real ads** run only on a device: the editor uses the mock store and mock
   ads. The device pass shows test ads in a development build.

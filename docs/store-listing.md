@@ -15,7 +15,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | AdMob app, rewarded + interstitial units, 2/hour cap on the interstitial | done 2026-09-29 |
 | AdMob GDPR message | todo |
 | Firebase project `buzzfield-bloom-idle`, Android app, upload + debug SHA-1 | done 2026-09-29 |
-| `Assets/google-services.json` (download from Firebase, backup in pictures) | todo |
+| `Assets/google-services.json` (download from Firebase, backup in pictures) | done 2026-11-23 (`firebase apps:sdkconfig`) |
 | Google Analytics linked to the Firebase project (property 556653411, account 409352671) | done 2026-09-29 |
 | AdMob app linked to Firebase (ad revenue in Analytics) | todo |
 | Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; add the Play app signing SHA-1 once it exists |
