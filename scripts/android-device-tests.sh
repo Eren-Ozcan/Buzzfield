@@ -10,8 +10,9 @@
 # Usage: scripts/android-device-tests.sh [apk] [monkey-events]
 #   apk            default: Builds/Android/Buzzfield-dev.apk (menu Buzzfield > Android > Build Dev APK)
 #   monkey-events  default 5000
-# Memory (PSS) is reported after the cold start and after the monkey; set BZ_PSS_GAME_MB and
-# BZ_PSS_ADS_MB to fail a step over that budget. A development build adds about 50 MB.
+# Memory (PSS) is checked after the cold start (budget 450 MB) and after the monkey, which has
+# shown ads (520 MB). The budgets are for a development build, which adds about 50 MB; override
+# them with BZ_PSS_GAME_MB and BZ_PSS_ADS_MB (0 turns a check into a plain report).
 set -uo pipefail
 export MSYS_NO_PATHCONV=1
 
@@ -21,8 +22,8 @@ FILES=/storage/emulated/0/Android/data/$PKG/files
 SAVE=buzzfield_save.json
 APK=${1:-Builds/Android/Buzzfield-dev.apk}
 EVENTS=${2:-5000}
-GAME_MB=${BZ_PSS_GAME_MB:-}
-ADS_MB=${BZ_PSS_ADS_MB:-}
+GAME_MB=${BZ_PSS_GAME_MB:-450}
+ADS_MB=${BZ_PSS_ADS_MB:-520}
 OUT=${BZ_DEVICE_OUT:-Builds/Android/device-tests}
 [ -f "$APK" ] || { echo "no APK at $APK; build one first (Buzzfield > Android > Build Dev APK)" >&2; exit 1; }
 adb get-state >/dev/null 2>&1 || { echo "no phone connected" >&2; exit 1; }
@@ -50,7 +51,7 @@ save_time() { adb shell stat -c %Y "$FILES/$SAVE" 2>/dev/null | tr -d '\r' || ec
 memory() {
     local step=$1 mb=$2 budget=$3
     [ -n "$mb" ] || return
-    if [ -z "$budget" ]; then echo "MEM   $step: PSS $mb MB"
+    if [ -z "$budget" ] || [ "$budget" = 0 ]; then echo "MEM   $step: PSS $mb MB"
     elif [ "$mb" -lt "$budget" ]; then pass "$step: PSS $mb MB"
     else fail "$step: PSS $mb MB over $budget"; fi
 }
