@@ -73,8 +73,10 @@ external files folder), installs the APK and runs: cold start with the time to t
 the save written when the app goes home, warm start, a critical memory trim, the process killed
 in the background, no network (Wi-Fi and data off), system font scale 1.3, a forced rotation,
 Android's monkey (taps, swipes and pinches only; it may not leave the app, so store sheets and ad
-click-throughs are refused) and memory after the cold start and after the monkey (reported, and
-failed over `BZ_PSS_GAME_MB` / `BZ_PSS_ADS_MB` when set). Each step scans logcat for fatal
+click-throughs are refused) and memory after the cold start and after the monkey (failed over
+450 MB and 520 MB of PSS in a development build; `BZ_PSS_GAME_MB` / `BZ_PSS_ADS_MB` override,
+0 only reports). The budgets leave about 20% over the 2026-11-23 readings (357 and 407 MB on a
+3 GB phone) so a leak or a heavy new asset shows up before it costs low-end players. Each step scans logcat for fatal
 exceptions, ANRs and logged Unity exceptions and leaves a log and a screenshot in
 `Builds/Android/device-tests/`. The save, font scale, rotation and network are put back at the end
 even when a step fails.
@@ -128,7 +130,6 @@ even when a step fails.
 
 ## Known gaps
 
-- **No memory budget** is set for this game yet; the device pass reports PSS without judging it.
 - **Real purchases and real ads** run only on a device: the editor uses the mock store and mock
   ads. The device pass shows test ads in a development build.
 - **Clock tampering on a device** needs a rooted phone; the trusted clock is covered by EditMode.
