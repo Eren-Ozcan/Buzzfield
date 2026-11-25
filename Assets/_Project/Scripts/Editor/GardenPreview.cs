@@ -51,6 +51,22 @@ namespace Buzzfield.Editor
 
         static void Render(string path, GardenConfig config, int flowerCount, Camera camera, CameraFitter fitter)
         {
+            GardenInstance garden = SpawnBloomed(config, Mathf.Min(80, flowerCount));
+            // Frame and render with the game's own camera, light, fog and post volume in Main.unity.
+            camera.aspect = Width / (float)Height;
+            fitter.Fit(garden.Bounds);
+            Texture2D image = RenderCamera(camera, Width, Height);
+            File.WriteAllBytes(path, image.EncodeToPNG());
+            Object.DestroyImmediate(image);
+            Object.DestroyImmediate(garden.Root.gameObject);
+        }
+
+        /// <summary>
+        /// Spawns <paramref name="config"/> in the open scene in full bloom (flowers, green ground,
+        /// decor and scenery), with <paramref name="bees"/> Workers over the flowers.
+        /// </summary>
+        internal static GardenInstance SpawnBloomed(GardenConfig config, int bees)
+        {
             GardenInstance garden = GardenSpawner.Spawn(config, null);
             float crowd = config.FlowerScale;
             IReadOnlyList<FlowerSlot> slots = config.Slots;
@@ -75,8 +91,7 @@ namespace Buzzfield.Editor
 
             // A few bees over the flowers, as in a garden at work.
             var bee = AssetDatabase.LoadAssetAtPath<GameObject>($"{EditorAssets.PrefabRoot}/Bee_Worker.prefab");
-            var random = new System.Random(flowerCount);
-            int bees = Mathf.Min(80, flowerCount);
+            var random = new System.Random(slots.Count);
             for (int i = 0; i < bees && bee != null; i++)
             {
                 FlowerSlot slot = slots[random.Next(slots.Count)];
@@ -85,13 +100,15 @@ namespace Buzzfield.Editor
                 GameObject instance = Object.Instantiate(bee, position, Quaternion.Euler(0f, (float)random.NextDouble() * 360f, 0f), garden.Root);
                 instance.transform.localScale *= 0.6f;
             }
+            return garden;
+        }
 
-            // Frame and render with the game's own camera, light, fog and post volume in Main.unity.
-            fitter.Fit(garden.Bounds);
-            var texture = new RenderTexture(Width, Height, 24);
+        /// <summary>Renders <paramref name="camera"/> through the render pipeline into a new readable texture of the given size.</summary>
+        internal static Texture2D RenderCamera(Camera camera, int width, int height)
+        {
+            var texture = new RenderTexture(width, height, 24) { antiAliasing = 1 };
             camera.targetTexture = texture;
-            camera.aspect = Width / (float)Height;
-            fitter.Fit(garden.Bounds);
+            camera.aspect = width / (float)height;
             var request = new RenderPipeline.StandardRequest { destination = texture };
             if (RenderPipeline.SupportsRenderRequest(camera, request))
                 RenderPipeline.SubmitRenderRequest(camera, request);
@@ -99,15 +116,13 @@ namespace Buzzfield.Editor
                 camera.Render();
 
             RenderTexture.active = texture;
-            var image = new Texture2D(Width, Height, TextureFormat.RGB24, false);
-            image.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
+            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
+            image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             image.Apply();
             RenderTexture.active = null;
             camera.targetTexture = null;
-            File.WriteAllBytes(path, image.EncodeToPNG());
-            Object.DestroyImmediate(image);
             Object.DestroyImmediate(texture);
-            Object.DestroyImmediate(garden.Root.gameObject);
+            return image;
         }
     }
 }
