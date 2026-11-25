@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEditor;
@@ -67,6 +68,27 @@ namespace Buzzfield.Editor
 
         /// <summary>The hive, door toward the viewer, for the Hive button.</summary>
         public static Sprite HiveIcon() => LoadOrCreateIcon("icon_hive", "Hive", 18f, 0.95f);
+
+        /// <summary>While set, model icons are drawn again over their files (same asset, same references).</summary>
+        static bool redrawIcons;
+
+        /// <summary>Draws the bee and hive icons again from the current models, after a change to their shape.</summary>
+        public static void RedrawCharacterIcons(IEnumerable<string> rareIds)
+        {
+            redrawIcons = true;
+            try
+            {
+                BeeIcon();
+                HiveIcon();
+                GoldenBeeIcon();
+                foreach (string id in rareIds)
+                    RareBeeIcon(id);
+            }
+            finally
+            {
+                redrawIcons = false;
+            }
+        }
 
         /// <summary>Portrait of a rare bee species (prefab Bee_{id}) for its Hive panel card.</summary>
         public static Sprite RareBeeIcon(string id) => LoadOrCreateIcon($"icon_rare_{id.ToLowerInvariant()}", $"Bee_{id}", 150f, 0.82f);
@@ -167,7 +189,7 @@ namespace Buzzfield.Editor
         {
             string path = $"{SpriteRoot}/{name}.png";
             var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            if (existing != null)
+            if (existing != null && !redrawIcons)
                 return existing;
 
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"{EditorAssets.PrefabRoot}/{prefab}.prefab");

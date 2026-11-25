@@ -87,6 +87,30 @@ namespace Buzzfield.Editor
                 RefreshPaletteMesh(RarePrefabName(id), () => CharacterModels.RareBee(RarePrefabName(id), model));
         }
 
+        /// <summary>
+        /// Menu "Buzzfield > Rebuild Character Meshes": rebuilds the bee, rare bee and hive meshes in
+        /// place from <see cref="CharacterModels"/> after a change to their shape, and draws the bee
+        /// and hive icons again from them; prefabs and the scene keep their references.
+        /// Batchmode: -executeMethod Buzzfield.Editor.DefaultDataCreator.RebuildCharacterMeshes -quit
+        /// </summary>
+        [UnityEditor.MenuItem("Buzzfield/Rebuild Character Meshes", priority = 2)]
+        public static void RebuildCharacterMeshes()
+        {
+            Palette.Material();
+            EditorAssets.SaveMesh(CharacterModels.Bee("Bee_Worker", Palette.Worker, Palette.Wing, false));
+            EditorAssets.SaveMesh(CharacterModels.Bee("Bee_Forager", Palette.Forager, Palette.Wing, true));
+            EditorAssets.SaveMesh(CharacterModels.Bee("Bee_Golden", Palette.Golden, Palette.GoldenWing, false));
+            EditorAssets.SaveMesh(CharacterModels.Hive(out _));
+            foreach ((string id, CharacterModels.RareModel model, _, _, _, _, _) in RareSpecies)
+                EditorAssets.SaveMesh(CharacterModels.RareBee(RarePrefabName(id), model));
+            UnityEditor.AssetDatabase.SaveAssets();
+            var ids = new List<string>();
+            foreach ((string id, _, _, _, _, _, _) in RareSpecies)
+                ids.Add(id);
+            UiAssets.RedrawCharacterIcons(ids);
+            Debug.Log("Rebuilt the bee, rare bee and hive meshes and their icons");
+        }
+
         static void RefreshPaletteMesh(string name, System.Func<Mesh> build)
         {
             var mesh = UnityEditor.AssetDatabase.LoadAssetAtPath<Mesh>($"{EditorAssets.MeshRoot}/{name}.asset");
