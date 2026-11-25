@@ -22,6 +22,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; Play app signing SHA-1 `66:40:DB:B8:E3:3E:8A:DF:26:CA:2F:DD:78:94:EE:D9:FD:B1:91:DD` (2026-11-24) still to add to Firebase and the key restriction |
 | Play Console app created (app id `4973633463429436317`, game, free, en-US) | done 2026-11-23 |
 | Internal test release uploaded (registers the package for developer verification) | rolled out 2026-11-24 17:56: 1 (0.1.0), notes en-US, tester list "Kapalı test testers" (19); temporary name "com.yilkgames.buzzfield (unreviewed)" until the app is reviewed |
+| Native debug symbols with the release AAB (Play warned on 1 (0.1.0): without them native crashes are unreadable in Crashlytics and Play Vitals). Turn on symbol output in `AndroidBuild.BuildReleaseAab` and upload `symbols.zip` with the bundle (or to the existing version in App bundle explorer) | todo, next build |
 | In-app products created in Play Console | todo |
 | Store listing text | ready (below) |
 | Store graphics | rendered from the game once bees and hive match the Flow concepts (`pictures/buzzfield/masters/flow/`) |
