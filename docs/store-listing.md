@@ -25,7 +25,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Native debug symbols with the release AAB (Play warned on 1 (0.1.0): without them native crashes are unreadable in Crashlytics and Play Vitals) | `BuildReleaseAab` writes symbol tables into the AAB and a `symbols.zip` next to it (2026-12-01); first build with them is code 2, where Play picked them up from the bundle (no separate zip upload needed). Version 1 stays without symbols |
 | In-app products created in Play Console (8 one-time products, purchase option `buy`, backward compatible, USD base price, other countries converted by Play, 174 countries, active) | done 2026-12-01 |
 | Store listing text | ready (below) |
-| Store graphics | default store listing created 2026-12-01 and saved as a draft in Play Console (texts below, icon, feature graphic, 4 phone screenshots; not sent for review): icon and feature graphic from Google Flow (`docs/store-assets-originals/flow/2026-12-01/`: `icon_512.png`, `feature_1024x500_title.png`), 4 screenshots captured in game (`renders/2026-12-01/store_1..4.png`) |
+| Store graphics | default store listing created 2026-12-01 (texts below, icon, feature graphic, 4 phone screenshots; icon and feature graphic labelled AI-generated in Play) and sent for review with the closed test: icon and feature graphic from Google Flow (`docs/store-assets-originals/flow/2026-12-01/`: `icon_512.png`, `feature_1024x500_title.png`), 4 screenshots captured in game (`renders/2026-12-01/store_1..4.png`) |
 | App content done 2026-11-23: ads (yes), sign-in (none needed), advertising ID (yes: analytics, advertising, fraud prevention), government / finance / health (none), trader (yes, Terms `https://yilkgames.com/privacy-policy/#terms`) | saved, goes to review with the first release |
 | Content rating (IARC, contact yilkgamesstudio@gmail.com): no violence, fear, sex, gambling, language, drugs, crude humour; digital purchases yes, no random paid items, no trading, no chat, no location sharing. Result: Google Play 3+, PEGI 3, ESRB Everyone, USK 0, ClassInd 14+ | done 2026-11-23 |
 | Privacy policy URL `https://yilkgames.com/privacy-policy/` | saved 2026-11-23 |
@@ -33,7 +33,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Buzzfield in the yilkgames.com privacy policy and account deletion page (ads, Firebase Analytics + Crashlytics, Play Billing, Delete my data), then deploy | done 2026-11-23, live; analytics now waits for the consent answer (`FirebaseServices`) as the policy says |
 | Target audience: 13+ (13-15, 16-17, 18+); under 13 would bring the Families policy (age gate, child-directed ads), which the game does not have | decided 2026-11-23, entered 2026-11-24 |
 | Store settings: category Game > Simulation; contact email yilkgamesstudio@gmail.com, website `https://yilkgames.com` | saved 2026-12-01 (category goes to review with the next submission) |
-| Closed test with 12+ testers for 14+ days | waits for the store listing graphics (Play needs icon, feature graphic and 2+ phone screenshots before a closed test release); decided 2026-12-01 not to use stand-in graphics |
+| Closed test with 12+ testers for 14+ days | track "Alpha" sent for review 2026-12-01: version code 2 (0.1.0), all countries, list "Kapalı test testers" (19), feedback yilkgamesstudio@gmail.com; the 14 days count from approval |
 | yilkgames.com game card | waiting for card art |
 
 ## Main store listing (en-US, default language)
