@@ -2,10 +2,13 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Android;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using DebugSymbolFormat = Unity.Android.Types.DebugSymbolFormat;
+using DebugSymbolLevel = Unity.Android.Types.DebugSymbolLevel;
 
 namespace Buzzfield.Editor
 {
@@ -68,8 +71,16 @@ namespace Buzzfield.Editor
                 throw new InvalidOperationException("Android dependency resolution failed.");
             string keystoreBefore = PlayerSettings.Android.keystoreName;
             string aliasBefore = PlayerSettings.Android.keyaliasName;
+            DebugSymbolLevel symbolLevelBefore = UserBuildSettings.DebugSymbols.level;
+            DebugSymbolFormat symbolFormatBefore = UserBuildSettings.DebugSymbols.format;
             if (release)
+            {
                 ApplyUploadKey();
+                // Native symbol tables make native crashes readable in Play Vitals and Crashlytics:
+                // inside the bundle for Play, and as a symbols.zip next to it for Crashlytics.
+                UserBuildSettings.DebugSymbols.level = DebugSymbolLevel.SymbolTable;
+                UserBuildSettings.DebugSymbols.format = DebugSymbolFormat.Zip | DebugSymbolFormat.IncludeInBundle;
+            }
             // A dirty open scene makes BuildPlayer show a modal nobody can click in automation.
             EditorSceneManager.SaveOpenScenes();
 
@@ -98,6 +109,8 @@ namespace Buzzfield.Editor
                 {
                     PlayerSettings.Android.keystoreName = keystoreBefore;
                     PlayerSettings.Android.keyaliasName = aliasBefore;
+                    UserBuildSettings.DebugSymbols.level = symbolLevelBefore;
+                    UserBuildSettings.DebugSymbols.format = symbolFormatBefore;
                 }
                 EditorUserBuildSettings.buildAppBundle = false;
                 AssetDatabase.SaveAssets();
@@ -109,6 +122,15 @@ namespace Buzzfield.Editor
             Debug.Log($"Android {(release ? "release AAB" : "dev APK")}: {path}, {bytes / (1024.0 * 1024.0):0.0} MB, "
                 + $"version {PlayerSettings.bundleVersion} code {PlayerSettings.Android.bundleVersionCode}, "
                 + $"{summary.totalTime.TotalSeconds:0} s, {summary.totalWarnings} warning(s).");
+            if (release)
+            {
+                string[] zips = Directory.GetFiles(OutputDir, "*.symbols.zip")
+                    .Where(zip => File.GetLastWriteTimeUtc(zip) >= DateTime.UtcNow - summary.totalTime - TimeSpan.FromMinutes(1))
+                    .ToArray();
+                if (zips.Length == 0)
+                    throw new Exception("The release build wrote no symbols.zip; check the debug symbol settings.");
+                Debug.Log($"Native debug symbols: {string.Join(", ", zips)} (also inside the AAB).");
+            }
         }
 
         private static void ApplyUploadKey()
