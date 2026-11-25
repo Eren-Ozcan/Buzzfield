@@ -131,17 +131,22 @@ namespace Buzzfield.Tests.PlayMode
             var counts = new System.Collections.Generic.Dictionary<Vector2, int>();
             foreach (Vector2 uv in mesh.uv)
                 counts[uv] = counts.TryGetValue(uv, out int n) ? n + 1 : 1;
+            var palette = (Texture2D)renderer.sharedMaterial.GetTexture("_BaseMap");
+            // The body is the most used colour that is not the dark one of the stripes, eyes,
+            // smile, arms and antennae (together those can outnumber the body's faces).
             Vector2 body = Vector2.zero;
             int most = -1;
             foreach (var pair in counts)
             {
+                Color swatch = palette.GetPixelBilinear(pair.Key.x, pair.Key.y);
+                if (swatch.maxColorComponent < 0.35f)
+                    continue;
                 if (pair.Value > most)
                 {
                     most = pair.Value;
                     body = pair.Key;
                 }
             }
-            var palette = (Texture2D)renderer.sharedMaterial.GetTexture("_BaseMap");
             return palette.GetPixelBilinear(body.x, body.y) * renderer.sharedMaterial.GetColor("_BaseColor");
         }
 
