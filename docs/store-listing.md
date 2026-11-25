@@ -21,7 +21,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | AdMob app linked to Firebase (ad revenue in Analytics) | done 2026-11-23 |
 | Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; add the Play app signing SHA-1 once it exists |
 | Play Console app created (app id `4973633463429436317`, game, free, en-US) | done 2026-11-23 |
-| Internal test release uploaded (registers the package for developer verification) | todo |
+| Internal test release uploaded (registers the package for developer verification) | rolled out 2026-11-24 17:56: 1 (0.1.0), notes en-US, tester list "Kapalı test testers" (19); temporary name "com.yilkgames.buzzfield (unreviewed)" until the app is reviewed |
 | In-app products created in Play Console | todo |
 | Store listing text | ready (below) |
 | Store graphics | rendered from the game once bees and hive match the Flow concepts (`pictures/buzzfield/masters/flow/`) |
