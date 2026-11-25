@@ -16,6 +16,7 @@ namespace Buzzfield.Ads
     {
         public string id;
         public StoreProductType type;
+        [Tooltip("Shown only while the store has no localized price. A bare number with no currency, so no player sees a currency that is not theirs.")]
         public string fallbackPrice;
         [Tooltip("Dewdrops granted on purchase (Dewdrop packs, starter pack).")]
         public int dewGrant;
