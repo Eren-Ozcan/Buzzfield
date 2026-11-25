@@ -11,7 +11,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Step | State |
 | --- | --- |
 | Upload key (`android-keystore/`, backup in pictures) | done 2026-09-29, SHA-1 `D8:AA:D7:2C:56:5C:8C:56:7D:AE:45:92:99:D4:F0:BC:FA:19:74:07` |
-| Release AAB (`Buzzfield > Android > Build Release AAB`) | built 2026-11-24: `Buzzfield-0.1.0-1.aab` (version 0.1.0, code 1, 50.9 MB), signed with the upload key (SHA-1 `D8:AA:...:07`) |
+| Release AAB (`Buzzfield > Android > Build Release AAB`) | built 2026-11-24: `Buzzfield-0.1.0-1.aab` (version 0.1.0, code 1, 50.9 MB), signed with the upload key (SHA-1 `D8:AA:...:07`); built 2026-12-01: `Buzzfield-0.1.0-2.aab` (code 2, 82.2 MB with native symbols inside, 51.9 MB download) |
 | AdMob app, rewarded + interstitial units, 2/hour cap on the interstitial | done 2026-09-29 |
 | AdMob GDPR message "Buzzfield - AB tuzugu mesaji" (en; consent, manage options and do not consent buttons, all countries; app privacy URL `https://yilkgames.com/privacy-policy/`) | published 2026-11-24 |
 | Firebase project `buzzfield-bloom-idle`, Android app, upload + debug SHA-1 | done 2026-09-29 |
@@ -19,11 +19,11 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Google Analytics linked to the Firebase project (property 556653411, account 409352671) | done 2026-09-29 |
 | GA4 retention 14 months (event and user data); BigQuery daily export (sandbox, no streaming, no ad IDs); project in the `GAMES` list of the analytics archive script | checked 2026-11-23 |
 | AdMob app linked to Firebase (ad revenue in Analytics) | done 2026-11-23 |
-| Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; Play app signing SHA-1 `66:40:DB:B8:E3:3E:8A:DF:26:CA:2F:DD:78:94:EE:D9:FD:B1:91:DD` (2026-11-24) still to add to Firebase and the key restriction |
+| Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; Play app signing SHA-1 `66:40:DB:B8:E3:3E:8A:DF:26:CA:2F:DD:78:94:EE:D9:FD:B1:91:DD` (2026-11-24) added to the Firebase app and the key restriction 2026-12-01 |
 | Play Console app created (app id `4973633463429436317`, game, free, en-US) | done 2026-11-23 |
-| Internal test release uploaded (registers the package for developer verification) | rolled out 2026-11-24 17:56: 1 (0.1.0), notes en-US, tester list "Kapalı test testers" (19); temporary name "com.yilkgames.buzzfield (unreviewed)" until the app is reviewed |
-| Native debug symbols with the release AAB (Play warned on 1 (0.1.0): without them native crashes are unreadable in Crashlytics and Play Vitals). Turn on symbol output in `AndroidBuild.BuildReleaseAab` and upload `symbols.zip` with the bundle (or to the existing version in App bundle explorer) | todo, next build |
-| In-app products created in Play Console | todo |
+| Internal test release uploaded (registers the package for developer verification) | rolled out 2026-11-24 17:56: 1 (0.1.0), notes en-US, tester list "Kapalı test testers" (19); temporary name "com.yilkgames.buzzfield (unreviewed)" until the app is reviewed. 2 (0.1.0) rolled out 2026-12-01 03:16 (store prices, native symbols); only warning: no R8 mapping file (minification is off). Play sends testers no email: installed copies update like any app, others need the opt-in link |
+| Native debug symbols with the release AAB (Play warned on 1 (0.1.0): without them native crashes are unreadable in Crashlytics and Play Vitals) | `BuildReleaseAab` writes symbol tables into the AAB and a `symbols.zip` next to it (2026-12-01); first build with them is code 2, where Play picked them up from the bundle (no separate zip upload needed). Version 1 stays without symbols |
+| In-app products created in Play Console (8 one-time products, purchase option `buy`, backward compatible, USD base price, other countries converted by Play, 174 countries, active) | done 2026-12-01 |
 | Store listing text | ready (below) |
 | Store graphics | rendered from the game once bees and hive match the Flow concepts (`pictures/buzzfield/masters/flow/`) |
 | App content done 2026-11-23: ads (yes), sign-in (none needed), advertising ID (yes: analytics, advertising, fraud prevention), government / finance / health (none), trader (yes, Terms `https://yilkgames.com/privacy-policy/#terms`) | saved, goes to review with the first release |
@@ -32,7 +32,8 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Data safety (table below), target audience 13-15 / 16-17 / 18+ | saved 2026-11-24, goes to review with the first release |
 | Buzzfield in the yilkgames.com privacy policy and account deletion page (ads, Firebase Analytics + Crashlytics, Play Billing, Delete my data), then deploy | done 2026-11-23, live; analytics now waits for the consent answer (`FirebaseServices`) as the policy says |
 | Target audience: 13+ (13-15, 16-17, 18+); under 13 would bring the Families policy (age gate, child-directed ads), which the game does not have | decided 2026-11-23, entered 2026-11-24 |
-| Closed test with 12+ testers for 14+ days | todo |
+| Store settings: category Game > Simulation; contact email yilkgamesstudio@gmail.com, website `https://yilkgames.com` | saved 2026-12-01 (category goes to review with the next submission) |
+| Closed test with 12+ testers for 14+ days | waits for the store listing graphics (Play needs icon, feature graphic and 2+ phone screenshots before a closed test release); decided 2026-12-01 not to use stand-in graphics |
 | yilkgames.com game card | waiting for card art |
 
 ## Main store listing (en-US, default language)
