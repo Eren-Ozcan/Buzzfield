@@ -130,7 +130,7 @@ namespace Buzzfield.Tests.EditMode
         {
             product.FindPropertyRelative("id").stringValue = id;
             product.FindPropertyRelative("type").enumValueIndex = (int)type;
-            product.FindPropertyRelative("fallbackPrice").stringValue = "$0.99";
+            product.FindPropertyRelative("fallbackPrice").stringValue = "0.99";
             product.FindPropertyRelative("dewGrant").intValue = dewdrops;
         }
 
@@ -154,7 +154,7 @@ namespace Buzzfield.Tests.EditMode
             Assert.That(store.IsReady, Is.False);
             Assert.That(store.GetState(ProductIds.RemoveAds), Is.EqualTo(ShopItemState.Unavailable));
             Assert.That(store.TryPurchase(ProductIds.RemoveAds), Is.False);
-            Assert.That(store.PriceText(ProductIds.RemoveAds), Is.EqualTo("$0.99"), "falls back to the catalog price");
+            Assert.That(store.PriceText(ProductIds.RemoveAds), Is.EqualTo("0.99"), "falls back to the catalog price");
         }
 
         [Test]

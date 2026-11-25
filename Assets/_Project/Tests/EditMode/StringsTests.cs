@@ -109,6 +109,21 @@ namespace Buzzfield.Tests.EditMode
         /// A store price, after <see cref="PriceLabel"/>, is drawn by the shop's font: a sign the
         /// atlas lacks would show as a box on the buy button.
         /// </summary>
+        /// <summary>
+        /// The catalog price stands in for the store's localized price, so it names no currency:
+        /// a player in Turkey must never see a dollar price.
+        /// </summary>
+        [Test]
+        public void FallbackPrices_HaveNoCurrency()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<StoreCatalog>(CatalogPath);
+            Assert.That(catalog, Is.Not.Null, CatalogPath);
+            var withCurrency = catalog.Products
+                .Where(p => !Regex.IsMatch(p.fallbackPrice ?? string.Empty, @"^\d+([.,]\d+)?$"))
+                .Select(p => $"{p.id}: \"{p.fallbackPrice}\"").ToList();
+            Assert.That(withCurrency, Is.Empty);
+        }
+
         [Test]
         public void StorePrices_AreDrawnByTheTextFont()
         {

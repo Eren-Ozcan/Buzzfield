@@ -343,7 +343,7 @@ namespace Buzzfield.Tests.EditMode
         {
             product.FindPropertyRelative("id").stringValue = id;
             product.FindPropertyRelative("type").enumValueIndex = (int)type;
-            product.FindPropertyRelative("fallbackPrice").stringValue = "$1.99";
+            product.FindPropertyRelative("fallbackPrice").stringValue = "1.99";
         }
 
         private void SetResult(StoreCatalog.MockResult result)
@@ -377,7 +377,7 @@ namespace Buzzfield.Tests.EditMode
             store.Initialize(catalog.Products, ok => Assert.That(ok));
             Assert.That(store.GetProducts().Count, Is.EqualTo(2));
             Assert.That(store.GetProducts()[0].Id, Is.EqualTo("remove_ads"));
-            Assert.That(store.GetProducts()[0].PriceText, Is.EqualTo("$1.99"));
+            Assert.That(store.GetProducts()[0].PriceText, Is.EqualTo("1.99"));
         }
 
         [TestCase(StoreCatalog.MockResult.Success, PurchaseStatus.Success)]
