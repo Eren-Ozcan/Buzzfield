@@ -106,9 +106,17 @@ Ids must match `StoreCatalog.asset` and `Buzzfield.Core.ProductIds`.
 
 | Id | Type | Price (USD base) | What it does |
 | --- | --- | --- | --- |
-| `remove_ads` | one-time, non-consumable | 2.99 | removes interstitials only; rewarded ads keep working (ad policy rule 7) |
-| `permanent_2x_honey` | one-time, non-consumable | 4.99 | x2 honey forever, stacks with the rewarded boost |
-| `starter_pack` | one-time, consumable, offered once | 0.99 | +5000 honey, +5 Royal Jelly |
+| `starter_pack` | consumable | 0.99 | 250 Dewdrops + 7200 s of the offline honey rate |
+| `dew_80` | consumable | 0.99 | 80 Dewdrops |
+| `dew_500` | consumable | 4.99 | 500 Dewdrops |
+| `dew_1200` | consumable | 9.99 | 1200 Dewdrops |
+| `dew_2600` | consumable | 19.99 | 2600 Dewdrops |
+| `dew_7000` | consumable | 49.99 | 7000 Dewdrops |
+| `remove_ads` | non-consumable | 2.99 | removes interstitials only; rewarded ads keep working (ad policy rule 7) |
+| `permanent_2x_honey` | non-consumable | 4.99 | x2 honey forever, stacks with the rewarded boost |
+
+Play Console has one kind of one-time product; consumable or not is decided by the game
+(`StoreCatalog` type), not by the console.
 
 ## Ads (AdMob)
 
