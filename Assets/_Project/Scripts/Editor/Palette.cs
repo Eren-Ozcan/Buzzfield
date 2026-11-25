@@ -102,6 +102,10 @@ namespace Buzzfield.Editor
         public const int SunCentreDark = 85;
         public const int SunRed = 86;
         public const int SunRedDeep = 87;
+        public const int HiveRoof = 88;
+        public const int HoneyLight = 89;
+        public const int Comb = 90;
+        public const int CombDeep = 91;
 
         const int Columns = 8;
         const int Rows = 16;
@@ -198,6 +202,10 @@ namespace Buzzfield.Editor
             Hex(0x43290F), // sunflower centre, rim
             Hex(0xE2622B), // red sunflower petals
             Hex(0xB23F1B), // red sunflower petals, back ring
+            Hex(0xE9BA5C), // hive roof
+            Hex(0xFFC94A), // honey drop, lit side
+            Hex(0xF2A93B), // honeycomb rim
+            Hex(0xD98A1E), // honeycomb cell
         };
 
         /// <summary>Swatches in use; the rest of the texture is left white.</summary>
