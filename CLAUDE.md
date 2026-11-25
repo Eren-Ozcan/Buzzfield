@@ -183,7 +183,7 @@ string lives in `Buzzfield.Core.Strings`.
     `Unity.exe -batchmode -quit -buildTarget Android -projectPath . -executeMethod Buzzfield.Editor.AndroidBuild.BuildDevApk`.
     *Build Release AAB* (`BuildReleaseAab`) signs with the upload key in the gitignored
     `android-keystore/` (password from `BZ_KEYSTORE_PASS` or `android-keystore/buzzfield-upload.pass`;
-    backup and SHA-1 in `C:\Projects\pictures\buzzfield\android-keystore\`) and refuses to
+    backup and SHA-1 in `C:\Projects\studio-private\buzzfield\android-keystore\`) and refuses to
     overwrite an AAB of the same version code: run *Bump Version Code* (`BumpVersionCode`) first.
     It puts native symbol tables inside the AAB and writes a `*.symbols.zip` next to it (for
     Crashlytics or a manual Play upload).

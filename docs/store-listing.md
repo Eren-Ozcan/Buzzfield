@@ -10,7 +10,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 
 | Step | State |
 | --- | --- |
-| Upload key (`android-keystore/`, backup in pictures) | done 2026-09-29, SHA-1 `D8:AA:D7:2C:56:5C:8C:56:7D:AE:45:92:99:D4:F0:BC:FA:19:74:07` |
+| Upload key (`android-keystore/`, backup in studio-private) | done 2026-09-29, SHA-1 `D8:AA:D7:2C:56:5C:8C:56:7D:AE:45:92:99:D4:F0:BC:FA:19:74:07` |
 | Release AAB (`Buzzfield > Android > Build Release AAB`) | built 2026-11-24: `Buzzfield-0.1.0-1.aab` (version 0.1.0, code 1, 50.9 MB), signed with the upload key (SHA-1 `D8:AA:...:07`); built 2026-12-01: `Buzzfield-0.1.0-2.aab` (code 2, 82.2 MB with native symbols inside, 51.9 MB download) |
 | AdMob app, rewarded + interstitial units, 2/hour cap on the interstitial | done 2026-09-29 |
 | AdMob GDPR message "Buzzfield - AB tuzugu mesaji" (en; consent, manage options and do not consent buttons, all countries; app privacy URL `https://yilkgames.com/privacy-policy/`) | published 2026-11-24 |
