@@ -122,13 +122,20 @@ string lives in `Buzzfield.Core.Strings`.
     editor `LowPolyBuilder` into `Assets/_Project/Meshes/`. *Buzzfield > Render Garden Preview* renders
     every authored garden in bloom; `GardenPreviewShots` (explicit PlayMode test) does it with the HUD.
   - Bees and hive follow the Flow concept art (`pictures/buzzfield/masters/flow/`): `CharacterModels`
-    builds them as one mesh each (the rare bees on the Worker's shape), coloured through the `Palette`
-    texture (128 swatches, 8x16), so every bee is a single renderer on the shared `Palette` material. A
-    palette layout change rebuilds the palette meshes in place on Create Default Data
-    (`RefreshPaletteMeshes`). *Buzzfield > Render Model Sheet* (`ModelSheet`,
-    batchmode `-executeMethod Buzzfield.Editor.ModelSheet.RenderToFiles -quit`, output in
+    builds them as one mesh each (a bean-shaped bee with paddle wings, little arms and a stinger, the
+    rare bees on the Worker's shape; a pot hive under a mushroom roof with an arched wooden door),
+    coloured through the `Palette` texture (128 swatches, 8x16), so every bee is a single renderer on
+    the shared `Palette` material. A palette layout change rebuilds the palette meshes in place on
+    Create Default Data (`RefreshPaletteMeshes`). After a change to a bee or hive shape run
+    *Buzzfield > Rebuild Character Meshes* (`DefaultDataCreator.RebuildCharacterMeshes`, batchmode
+    with `-quit`): it rewrites those meshes in place and draws their UI icons again over the same files.
+    *Buzzfield > Render Model Sheet* (`ModelSheet`, batchmode `-executeMethod Buzzfield.Editor.ModelSheet.RenderToFiles -quit`, output in
     `BZ_SHOT_DIR` or `Temp/ModelSheet`) renders the bees, the rare bees, hive, every flower kind in every look and the
-    butterfly with its pouch up close.
+    butterfly with its pouch up close. *Buzzfield > Render Store Art* (`StoreShots`, batchmode
+    `-executeMethod Buzzfield.Editor.StoreShots.RenderToFiles -quit`, output in `BZ_SHOT_DIR` or
+    `Temp/StoreArt`) renders the Play icon (512) and feature graphic (1024x500) from the models; the
+    explicit PlayMode test `StoreScreenshots` saves the four 1080x1920 listing screenshots with the HUD.
+    Their output goes to the store asset folders below, never into the repo.
   - Around every garden: `Scenery.prefab` (`SceneryModels`, one palette mesh: meadow flat under and
     in front of the garden ground, hills behind it, trees, rocks, wildflowers), tinted from faded to
     full by `SceneryView` as the garden blooms; on screen only the far hills show behind the top HUD.
