@@ -19,7 +19,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Google Analytics linked to the Firebase project (property 556653411, account 409352671) | done 2026-09-29 |
 | GA4 retention 14 months (event and user data); BigQuery daily export (sandbox, no streaming, no ad IDs); project in the `GAMES` list of the analytics archive script | checked 2026-11-23 |
 | AdMob app linked to Firebase (ad revenue in Analytics) | done 2026-11-23 |
-| Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; add the Play app signing SHA-1 once it exists |
+| Firebase Android API key restricted to package + SHA-1 (upload, debug); unused Browser key deleted | done 2026-09-29; Play app signing SHA-1 `66:40:DB:B8:E3:3E:8A:DF:26:CA:2F:DD:78:94:EE:D9:FD:B1:91:DD` (2026-11-24) still to add to Firebase and the key restriction |
 | Play Console app created (app id `4973633463429436317`, game, free, en-US) | done 2026-11-23 |
 | Internal test release uploaded (registers the package for developer verification) | rolled out 2026-11-24 17:56: 1 (0.1.0), notes en-US, tester list "Kapalı test testers" (19); temporary name "com.yilkgames.buzzfield (unreviewed)" until the app is reviewed |
 | In-app products created in Play Console | todo |
