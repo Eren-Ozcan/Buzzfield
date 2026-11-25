@@ -28,9 +28,9 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | App content done 2026-11-23: ads (yes), sign-in (none needed), advertising ID (yes: analytics, advertising, fraud prevention), government / finance / health (none), trader (yes, Terms `https://yilkgames.com/privacy-policy/#terms`) | saved, goes to review with the first release |
 | Content rating (IARC, contact yilkgamesstudio@gmail.com): no violence, fear, sex, gambling, language, drugs, crude humour; digital purchases yes, no random paid items, no trading, no chat, no location sharing. Result: Google Play 3+, PEGI 3, ESRB Everyone, USK 0, ClassInd 14+ | done 2026-11-23 |
 | Privacy policy URL `https://yilkgames.com/privacy-policy/` | saved 2026-11-23 |
-| Data safety, target audience | todo |
+| Data safety (table below), target audience 13-15 / 16-17 / 18+ | saved 2026-11-24, goes to review with the first release |
 | Buzzfield in the yilkgames.com privacy policy and account deletion page (ads, Firebase Analytics + Crashlytics, Play Billing, Delete my data), then deploy | done 2026-11-23, live; analytics now waits for the consent answer (`FirebaseServices`) as the policy says |
-| Target audience: 13+ (13-15, 16-17, 18+); under 13 would bring the Families policy (age gate, child-directed ads), which the game does not have | decided 2026-11-23, not yet entered |
+| Target audience: 13+ (13-15, 16-17, 18+); under 13 would bring the Families policy (age gate, child-directed ads), which the game does not have | decided 2026-11-23, entered 2026-11-24 |
 | Closed test with 12+ testers for 14+ days | todo |
 | yilkgames.com game card | waiting for card art |
 
@@ -135,15 +135,22 @@ Project `buzzfield-bloom-idle` (number 747796795174), Android app
 `google-services.json` is gitignored (the repo is public); the backup lives in
 `pictures/buzzfield/`. Without it a build still runs, only without Firebase.
 
-## Data safety (draft)
+## Data safety (saved 2026-11-24)
 
-| Data | Collected | Shared | Why |
-| --- | --- | --- | --- |
-| Device or other IDs (advertising ID) | yes | yes (AdMob) | advertising, analytics |
-| App activity: app interactions | yes | no | analytics |
-| Crash logs, diagnostics | yes | no | app functionality (Crashlytics) |
-| Purchase history | yes | no | app functionality (Google Play billing) |
+Firebase (Analytics, Crashlytics) processes data for the studio, so it counts as collected only;
+AdMob uses it for its own ads, so what it receives is also shared. All required (not
+ephemeral, users cannot opt out in every region).
 
-No account, no personal info, data encrypted in transit, no deletion request needed beyond the
-studio page (`https://yilkgames.com/account-deletion/#data-only`). Ads: yes. Target audience:
-13+ (not for children), so the Families policy does not apply.
+| Data | Collected for | Shared for |
+| --- | --- | --- |
+| Approximate location (AdMob, from IP) | analytics, advertising, fraud prevention | advertising, fraud prevention |
+| Purchase history (Play Billing, `dew_earn` from the store) | app functionality, analytics | - |
+| Crash logs (Crashlytics) | app functionality, analytics | - |
+| Diagnostics | app functionality, analytics, fraud prevention | advertising, fraud prevention |
+| App interactions | analytics, advertising | advertising |
+| Device or other IDs (advertising ID, app instance ID) | analytics, advertising, fraud prevention | advertising, fraud prevention |
+
+Encrypted in transit: yes. Accounts: none, no outside sign-in. Data deletion URL:
+`https://yilkgames.com/account-deletion/#data-only`. Target audience 13+ (not for children), so
+the Families policy does not apply. If the SDK set changes (a new analytics or ads SDK), update
+this table and the form.
