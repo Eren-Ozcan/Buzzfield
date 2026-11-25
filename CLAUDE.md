@@ -234,7 +234,7 @@ string lives in `Buzzfield.Core.Strings`.
   `scripts/fetch-firebase.sh` after cloning. `Assets/google-services.json` is gitignored (backup in
   the pictures repo). Locally `Packages/manifest.json` and `packages-lock.json` are marked
   skip-worktree so the Coplay editor plugin stays out of git; commit package changes without it.
-- Ads follow the studio policy (`C:\Projects\pictures\ADS_POLICY.md`): rewarded ads only on the
+- Ads follow the studio policy (`C:\Projects\kb\studio\ADS_POLICY.md`): rewarded ads only on the
   player's tap; interstitials only after a natural break the game marks with
   `AdManager.MarkNaturalBreak` (garden completed, Queen move), once no panel, celebration, ad or
   purchase is on screen, never for new players or after `remove_ads`, and never inside the shared
@@ -246,12 +246,5 @@ string lives in `Buzzfield.Core.Strings`.
 
 ## Store / marketing assets
 
-Store listing images, feature graphic, icon and screenshots are **never committed**
-to this repo.
-
-1. Local, gitignored copy: `docs/store-assets-originals/`.
-2. Private backup: `C:\Projects\pictures\buzzfield\` (local clone of the private
-   `Eren-Ozcan/pictures` repo). When adding or updating a store asset, put it in both
-   places, then commit and push in the `pictures` repo.
-
-Studio-wide accounts, domain and Play Console details: `C:\Projects\pictures\STUDIO.md`.
+Pictures repo folder: `C:\Projects\pictures\buzzfield\` (the editor store-art tools write to the
+store asset folders, never into the repo).
