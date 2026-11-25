@@ -25,7 +25,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Native debug symbols with the release AAB (Play warned on 1 (0.1.0): without them native crashes are unreadable in Crashlytics and Play Vitals) | `BuildReleaseAab` writes symbol tables into the AAB and a `symbols.zip` next to it (2026-12-01); first build with them is code 2, where Play picked them up from the bundle (no separate zip upload needed). Version 1 stays without symbols |
 | In-app products created in Play Console (8 one-time products, purchase option `buy`, backward compatible, USD base price, other countries converted by Play, 174 countries, active) | done 2026-12-01 |
 | Store listing text | ready (below) |
-| Store graphics | rendered from the game once bees and hive match the Flow concepts (`pictures/buzzfield/masters/flow/`) |
+| Store graphics | default store listing created 2026-12-01 and saved as a draft in Play Console (texts below, icon, feature graphic, 4 phone screenshots; not sent for review): icon and feature graphic from Google Flow (`docs/store-assets-originals/flow/2026-12-01/`: `icon_512.png`, `feature_1024x500_title.png`), 4 screenshots captured in game (`renders/2026-12-01/store_1..4.png`) |
 | App content done 2026-11-23: ads (yes), sign-in (none needed), advertising ID (yes: analytics, advertising, fraud prevention), government / finance / health (none), trader (yes, Terms `https://yilkgames.com/privacy-policy/#terms`) | saved, goes to review with the first release |
 | Content rating (IARC, contact yilkgamesstudio@gmail.com): no violence, fear, sex, gambling, language, drugs, crude humour; digital purchases yes, no random paid items, no trading, no chat, no location sharing. Result: Google Play 3+, PEGI 3, ESRB Everyone, USK 0, ClassInd 14+ | done 2026-11-23 |
 | Privacy policy URL `https://yilkgames.com/privacy-policy/` | saved 2026-11-23 |
@@ -88,19 +88,23 @@ data to it before pointing Play at it, see STUDIO.md "Gizlilik ve veri silme").
 
 ## Graphics to make
 
-Every store graphic comes from the real game: rendered or recorded in Unity, never generated.
-Google Flow is only used for concept art (the look the in-game art is built toward); the concept
-prompts are private: `pictures/buzzfield/masters/PROMPTS.md`, mirrored in
-`docs/store-assets-originals/PROMPTS.md`. Screenshots are captured in game (PlayMode tests with
-`BZ_SHOT_DIR` save 1080x1920 frames with the HUD).
+The icon and the feature graphic are made in Google Flow, after the in-game bees and hive were
+modelled on the same concepts, so they show what the game shows (decided 2026-12-01). Anything
+that stands for gameplay comes from the real game: screenshots are captured and the promo video
+is recorded in Unity, never generated (Play requires real gameplay). The prompts are private:
+`pictures/buzzfield/masters/PROMPTS.md`, mirrored in `docs/store-assets-originals/PROMPTS.md`.
+The title on the feature graphic is added afterwards in Fredoka SemiBold, never generated.
+*Buzzfield > Render Store Art* (`StoreShots`) still renders an icon and feature graphic from the
+models, as a fallback. Screenshots: the explicit PlayMode test `StoreScreenshots` with `BZ_SHOT_DIR` set
+(1080x1920 frames with the HUD: garden 2 in bloom, garden 3 complete, garden 5 complete, the Hive).
 
 | Asset | Spec | Source |
 | --- | --- | --- |
-| App icon | 512x512 PNG, 32-bit, max 1 MB; Play rounds the corners, keep the subject in the middle 80% | render of the in-game bee hugging a honey drop before a honeycomb (concept 1a) |
-| Feature graphic | 1024x500 PNG or JPG, no transparency | wide render of a bloomed garden: hive left, flowers centre, right third free for the title (concept 2a) |
+| App icon | 512x512 PNG, 32-bit, max 1 MB; Play rounds the corners, keep the subject in the middle 80% | Flow: the bee hugging a honey drop before a honeycomb (1a), `icon_512.png` |
+| Feature graphic | 1024x500 PNG or JPG, no transparency | Flow: the living garden (2a), hive left, flowers centre, title "Buzzfield / Bloom Idle" top right, `feature_1024x500_title.png` |
 | Phone screenshots | 2 to 8, 9:16, 1080x1920; 4+ for game recommendations | captured in game |
 | Promo video (optional) | YouTube link | recorded gameplay, shots after the Flow storyboard |
-| yilkgames.com card | 1024x500 like the other cards in `yilkgames_web/assets/games/` | the feature graphic render |
+| yilkgames.com card | 1024x500 like the other cards in `yilkgames_web/assets/games/` | the feature graphic (`feature_1024x500_title.png`) |
 
 ## In-app products (Play Console › Monetize › Products)
 
