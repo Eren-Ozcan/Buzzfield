@@ -178,6 +178,8 @@ string lives in `Buzzfield.Core.Strings`.
     `android-keystore/` (password from `BZ_KEYSTORE_PASS` or `android-keystore/buzzfield-upload.pass`;
     backup and SHA-1 in `C:\Projects\pictures\buzzfield\android-keystore\`) and refuses to
     overwrite an AAB of the same version code: run *Bump Version Code* (`BumpVersionCode`) first.
+    It puts native symbol tables inside the AAB and writes a `*.symbols.zip` next to it (for
+    Crashlytics or a manual Play upload).
     Both builds force an External Dependency Manager resolve into `Assets/Plugins/Android/*Template*`.
     Player builds rewrite some settings files (URP asset prefiltering, UnityConnect, batching);
     check `git diff` afterwards and revert what was not meant.
