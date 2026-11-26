@@ -4,6 +4,13 @@ Portrait low-poly 3D idle game by Yilk Games. Unity 6000.3.25f1 (6.3 LTS), URP 3
 Android first (`com.yilkgames.buzzfield`), iOS second. English only; every user-visible
 string lives in `Buzzfield.Core.Strings`.
 
+## Vision (summary; full text in docs/VISION.md)
+Pillars, in priority order: 1) Calm, no rush 2) Watch the garden wake up 3) A swarm that keeps working 4) Small touches that matter 5) Fair treasure
+Never: paid random items or gambling; children under 13; banners or app-open ads; selling Royal Jelly.
+Read docs/VISION.md before designing a new feature or a pillar-related change.
+Stop and ask the user when a task conflicts with a firm item or the Never list.
+Never edit VISION.md without the user's approval; update this summary in the same step.
+
 ## Layout
 
 - `Assets/_Project/Scripts/` — one assembly per folder:
