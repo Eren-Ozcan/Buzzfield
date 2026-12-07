@@ -43,6 +43,9 @@ namespace Buzzfield.Ads
         [Tooltip("Play time before the shop button may show its badge: nothing points at the shop in the first minutes.")]
         [SerializeField, Min(0f)] private float badgeAfterPlaySeconds = 300f;
 
+        [Tooltip("Least time between two purchase checks when the player comes back to the game.")]
+        [SerializeField, Min(0f)] private float refreshCooldownSeconds = 60f;
+
         [Header("Mock service (editor and dev builds)")]
         [SerializeField, Min(0f)] private float mockDelaySeconds = 1f;
         [SerializeField] private MockResult mockResult;
@@ -51,6 +54,7 @@ namespace Buzzfield.Ads
         public float PermanentHoneyMultiplier => permanentHoneyMultiplier;
         public double MinimumHoneyGrant => minimumHoneyGrant;
         public float BadgeAfterPlaySeconds => badgeAfterPlaySeconds;
+        public float RefreshCooldownSeconds => refreshCooldownSeconds;
         public float MockDelaySeconds => mockDelaySeconds;
         public MockResult MockPurchaseResult => mockResult;
 

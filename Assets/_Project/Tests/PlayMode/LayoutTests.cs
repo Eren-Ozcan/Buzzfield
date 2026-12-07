@@ -126,7 +126,7 @@ namespace Buzzfield.Tests.PlayMode
                 ("Welcome back", () => Do(() => welcome.Show(7200, BigNumber.FromDouble(1e9), true, 4 * 3600, BigNumber.FromDouble(1e8))), () => Panel(welcome)),
                 ("Quit dialog", () => Do(back.HandleBack), () => GameObject.Find("QuitDialog")),
                 ("Butterfly gift offer", () => Do(() => gift.Show(BigNumber.FromDouble(5e7), 8f)), null),
-                ("Butterfly pouch offer", () => Do(() => gift.ShowPouch(8f)), null),
+                ("Butterfly pouch offer", () => Do(() => gift.ShowPouch(1, 6, 8f)), null),
             };
 
             foreach (Vector2Int screen in Screens)

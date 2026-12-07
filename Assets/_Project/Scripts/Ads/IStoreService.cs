@@ -97,5 +97,11 @@ namespace Buzzfield.Ads
 
         /// <summary>Asks the store for owned non-consumables; the callback gets their ids.</summary>
         void RestorePurchases(Action<IReadOnlyList<string>> onDone);
+
+        /// <summary>
+        /// Asks the store again for orders that finished outside the game (a pending payment that
+        /// cleared); they arrive through <see cref="DeferredPurchaseCompleted"/>.
+        /// </summary>
+        void RefreshPurchases();
     }
 }

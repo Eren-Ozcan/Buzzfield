@@ -31,6 +31,7 @@ namespace Buzzfield.Ads
         private readonly StoreCatalog catalog;
         private readonly ITickableService tickable;
         private bool started;
+        private double nextRefreshAt = double.NegativeInfinity;
 
         public StoreManager(IStoreService service, StoreCatalog catalog)
         {
@@ -124,6 +125,19 @@ namespace Buzzfield.Ads
                 return;
             }
             service.RestorePurchases(HandleRestored);
+        }
+
+        /// <summary>
+        /// The player came back to the game: checks for a payment that finished meanwhile, at most
+        /// once per <see cref="StoreCatalog.RefreshCooldownSeconds"/> and never during a purchase.
+        /// </summary>
+        /// <param name="monotonicNow">Seconds on a clock that never runs backwards.</param>
+        public void RefreshPurchases(double monotonicNow)
+        {
+            if (!service.IsInitialized || service.IsPurchasing || monotonicNow < nextRefreshAt)
+                return;
+            nextRefreshAt = monotonicNow + catalog.RefreshCooldownSeconds;
+            service.RefreshPurchases();
         }
 
         public void Tick(float unscaledDeltaTime) => tickable?.Tick(unscaledDeltaTime);

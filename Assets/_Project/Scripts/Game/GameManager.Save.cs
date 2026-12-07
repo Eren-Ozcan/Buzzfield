@@ -183,6 +183,7 @@ namespace Buzzfield.Game
             NoteToday();
             pausedByOverlay = false;
             SaveNow();
+            store.RefreshPurchases(GameClock.MonotonicSeconds);
         }
 
         private void OnApplicationFocus(bool hasFocus)

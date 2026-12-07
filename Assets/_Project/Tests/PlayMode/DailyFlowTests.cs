@@ -306,11 +306,13 @@ namespace Buzzfield.Tests.PlayMode
             var offer = Object.FindAnyObjectByType<GiftOfferView>();
             Assert.That(offer.IsShowing);
             Assert.That(offer.IsPouch);
+            VisitorSettings settings = Hidden<VisitorSettings>(game, "visitorSettings");
+            Assert.That(Hidden<TMP_Text>(offer, "label").text, Does.Contain($"{settings.PouchMinDew}-{settings.PouchMaxDew} Dewdrops"),
+                "The button says what the pouch can hold before the ad.");
             yield return Shot("pouch_offer");
 
             Assert.That(game.TryWatchGiftAd());
             yield return WaitFor(() => !offer.IsShowing, "The ad closes the offer.");
-            VisitorSettings settings = Hidden<VisitorSettings>(game, "visitorSettings");
             // Paid at once (and saved); only the show waits for the build-up.
             Assert.That(game.Dew.Balance - dew, Is.InRange(settings.PouchMinDew, settings.PouchMaxDew));
             Assert.That(game.TryWatchGiftAd(), Is.False, "One ad per pouch.");

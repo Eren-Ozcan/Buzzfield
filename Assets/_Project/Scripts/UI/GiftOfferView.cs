@@ -56,8 +56,12 @@ namespace Buzzfield.UI
         public void Show(BigNumber extra, float seconds) =>
             Open(string.Format(Strings.GiftDoubleFormat, NumberFormat.Abbreviate(extra)), seconds, false);
 
-        /// <summary>Offers to open the Dewdrops pouch with an ad, for <paramref name="seconds"/>; the X leaves it.</summary>
-        public void ShowPouch(float seconds) => Open(Strings.PouchOffer, seconds, true);
+        /// <summary>
+        /// Offers to open the Dewdrops pouch with an ad, for <paramref name="seconds"/>; the X leaves it.
+        /// The prize is random, so the button says what it can hold before the ad.
+        /// </summary>
+        public void ShowPouch(int minDew, int maxDew, float seconds) =>
+            Open(string.Format(Strings.PouchOfferFormat, minDew, maxDew), seconds, true);
 
         /// <summary>The player leaves the pouch (its X); an ad already starting is not stopped.</summary>
         public void Leave()

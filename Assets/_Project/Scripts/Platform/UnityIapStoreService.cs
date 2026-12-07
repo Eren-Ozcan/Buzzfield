@@ -100,6 +100,9 @@ namespace Buzzfield.Platform
 #endif
         }
 
+        /// <summary>The fetch redelivers unfinished orders and reports owned non-consumables.</summary>
+        public void RefreshPurchases() => controller.FetchPurchases();
+
         /// <summary>Billing came back after a drop: fetch the products again if they never loaded.</summary>
         private void HandleStoreConnected()
         {

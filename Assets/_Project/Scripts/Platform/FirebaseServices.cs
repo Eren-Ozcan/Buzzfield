@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using Buzzfield.Core;
 using Firebase;
 using Firebase.Analytics;
@@ -42,11 +43,11 @@ namespace Buzzfield.Platform
                 try
                 {
                     // Both settings persist on the device, so they are written every launch.
-                    // Analytics comes on in ApplyConsent, once the consent flow has answered.
+                    // Analytics comes on in ApplyConsent, once the consent flow has answered; the
+                    // manifest (BuzzfieldAnalytics.androidlib) keeps it off until this line runs.
                     FirebaseAnalytics.SetAnalyticsCollectionEnabled(false);
                     Crashlytics.IsCrashlyticsCollectionEnabled = true;
                     Crashlytics.ReportUncaughtExceptionsAsFatal = true;
-                    FirebaseAnalytics.SetUserProperty("build", Debug.isDebugBuild ? "dev" : "release");
                 }
                 catch (System.Exception e)
                 {
@@ -88,8 +89,20 @@ namespace Buzzfield.Platform
         public static void ResetAnalyticsData()
         {
             Queued.Clear();
-            if (ready)
-                FirebaseAnalytics.ResetAnalyticsData();
+            if (!ready)
+                return;
+            FirebaseAnalytics.ResetAnalyticsData();
+            if (sending)
+                SetUserProperties();
+        }
+
+        /// <summary>Set only while collection is on: the SDK drops them otherwise.</summary>
+        private static void SetUserProperties()
+        {
+            FirebaseAnalytics.SetUserProperty("build", Debug.isDebugBuild ? "dev" : "release");
+            int ramGb = DeviceMemory.TierGb(SystemInfo.systemMemorySize);
+            if (ramGb > 0)
+                FirebaseAnalytics.SetUserProperty("ram_gb", ramGb.ToString(CultureInfo.InvariantCulture));
         }
 
         private static void ApplyConsent()
@@ -108,6 +121,7 @@ namespace Buzzfield.Platform
                 return;
             FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
             sending = true;
+            SetUserProperties();
             while (Queued.Count > 0)
             {
                 KeyValuePair<string, Parameter[]> e = Queued.Dequeue();

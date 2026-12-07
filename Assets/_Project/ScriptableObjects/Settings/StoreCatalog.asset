@@ -56,5 +56,6 @@ MonoBehaviour:
   permanentHoneyMultiplier: 2
   minimumHoneyGrant: 500
   badgeAfterPlaySeconds: 300
+  refreshCooldownSeconds: 60
   mockDelaySeconds: 1
   mockResult: 0

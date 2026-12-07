@@ -118,7 +118,7 @@ namespace Buzzfield.Game
             Feel(FeelEvent.PouchCaught, screen);
             FirebaseServices.Log("visitor_catch", ("play_minutes", (long)(stats.playSeconds / 60)), ("pouch", 1L));
             if (ads.CanShowRewarded())
-                giftOffer.ShowPouch(visitorSettings.PouchOfferSeconds);
+                giftOffer.ShowPouch(visitorSettings.PouchMinDew, visitorSettings.PouchMaxDew, visitorSettings.PouchOfferSeconds);
         }
 
         private void HandlePouchAdDone(bool rewarded)

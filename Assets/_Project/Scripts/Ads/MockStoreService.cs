@@ -100,6 +100,11 @@ namespace Buzzfield.Ads
             onDone?.Invoke(owned.ToArray());
         }
 
+        /// <summary>The mock store has nothing that finishes outside the game.</summary>
+        public void RefreshPurchases()
+        {
+        }
+
         public void Tick(float unscaledDeltaTime)
         {
             if (purchaseLeft < 0f)

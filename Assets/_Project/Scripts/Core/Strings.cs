@@ -136,7 +136,7 @@ namespace Buzzfield.Core
         public const string GoalCompleteGardens = "Complete {0} gardens";
 
         public const string GiftDoubleFormat = "Watch ad\n+{0} more";
-        public const string PouchOffer = "Watch ad\nOpen the pouch";
+        public const string PouchOfferFormat = "Watch ad\n{0}-{1} Dewdrops";
 
         public const string DailyTitle = "Daily Dewdrops";
         public const string DailyDayFormat = "Day {0}";

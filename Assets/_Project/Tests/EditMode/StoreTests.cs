@@ -321,11 +321,37 @@ namespace Buzzfield.Tests.EditMode
             manager.Dispose();
         }
 
+        [Test]
+        public void ComingBack_ChecksPurchases_OncePerCooldown_AndNotDuringAPurchase()
+        {
+            var fake = new FakeStoreService();
+            var manager = new StoreManager(fake, catalog);
+            double wait = catalog.RefreshCooldownSeconds;
+            Assert.That(wait, Is.GreaterThan(0));
+
+            fake.IsInitialized = false;
+            manager.RefreshPurchases(100);
+            Assert.That(fake.Refreshes, Is.Zero, "No store yet.");
+            fake.IsInitialized = true;
+            fake.IsPurchasing = true;
+            manager.RefreshPurchases(100);
+            Assert.That(fake.Refreshes, Is.Zero, "The payment sheet is open.");
+            fake.IsPurchasing = false;
+            manager.RefreshPurchases(100);
+            manager.RefreshPurchases(100 + wait * 0.5);
+            Assert.That(fake.Refreshes, Is.EqualTo(1));
+            manager.RefreshPurchases(100 + wait);
+            Assert.That(fake.Refreshes, Is.EqualTo(2));
+            manager.Dispose();
+        }
+
         /// <summary>A store that only hands over orders on its own, like redeliveries after a restart.</summary>
         private sealed class FakeStoreService : IStoreService
         {
-            public bool IsInitialized => true;
-            public bool IsPurchasing => false;
+            public bool IsInitialized { get; set; } = true;
+            public bool IsPurchasing { get; set; }
+            public int Refreshes { get; private set; }
+            public void RefreshPurchases() => Refreshes++;
             public event System.Action<PurchaseResult> DeferredPurchaseCompleted;
             public void Initialize(IReadOnlyList<StoreProduct> catalog, System.Action<bool> onDone) => onDone?.Invoke(true);
             public IReadOnlyList<StoreProductInfo> GetProducts() => System.Array.Empty<StoreProductInfo>();
