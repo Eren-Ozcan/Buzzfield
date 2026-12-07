@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Analytics stays off from the first moment of the app, before any C# runs. FirebaseServices turns
+     it on once the consent flow has answered. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="com.yilkgames.buzzfield.analytics">
+  <application>
+    <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+  </application>
+</manifest>

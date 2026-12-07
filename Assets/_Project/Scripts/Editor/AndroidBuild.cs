@@ -65,6 +65,8 @@ namespace Buzzfield.Editor
             // Play wants 64-bit; ARM64 needs IL2CPP.
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // Fixed, not "highest installed": a new SDK on this machine must not raise it unnoticed.
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
             // The ad and Firebase libraries enter through mainTemplate.gradle, patched by the
             // External Dependency Manager; batchmode never runs its auto-resolve, so force it.
             if (!GooglePlayServices.PlayServicesResolver.ResolveSync(true))
