@@ -33,7 +33,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Buzzfield in the yilkgames.com privacy policy and account deletion page (ads, Firebase Analytics + Crashlytics, Play Billing, Delete my data), then deploy | done 2026-11-23, live; analytics now waits for the consent answer (`FirebaseServices`) as the policy says |
 | Target audience: 13+ (13-15, 16-17, 18+); under 13 would bring the Families policy (age gate, child-directed ads), which the game does not have | decided 2026-11-23, entered 2026-11-24 |
 | Store settings: category Game > Simulation; contact email yilkgamesstudio@gmail.com, website `https://yilkgames.com` | saved 2026-12-01 (category goes to review with the next submission) |
-| Closed test with 12+ testers for 14+ days | track "Alpha" sent for review 2026-12-01: version code 2 (0.1.0), all countries, list "Kapalı test testers" (19), feedback yilkgamesstudio@gmail.com; the 14 days count from approval |
+| Closed test with 12+ testers for 14+ days | track "Alpha" sent for review 2026-12-01 and live the same day at 16:23: version code 2 (0.1.0), all countries, list "Kapalı test testers" (19), feedback yilkgamesstudio@gmail.com. Checked 2026-12-23: 0 testers opted in, so the 14 days with 12+ testers have not started; testers join through `https://play.google.com/apps/testing/com.yilkgames.buzzfield` |
 | yilkgames.com game card | waiting for card art |
 
 ## Main store listing (en-US, default language)

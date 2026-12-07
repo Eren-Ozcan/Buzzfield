@@ -94,6 +94,15 @@ even when a step fails.
   exception. First frame 2.3 s after a cold start, 121 ms back from home. PSS 346-371 MB while
   playing, 382 MB after 5000 monkey events with test ads.
 
+## Results, 2026-12-23
+
+- Editor: EditMode 430/430, PlayMode 169 passed and 4 skipped (explicit or player-only tests).
+- Device (POT-LX1, Android 10, development APK): every step passed. First frame 3.6 s after a cold
+  start, 114 ms back from home, PSS 348-379 MB while playing, 403 MB after 5000 monkey events.
+- 16 KB pages: the APK is 16 KB zip-aligned, and in all 14 native libraries of
+  `Buzzfield-0.1.0-2.aab` no writable data shares a 16 KB page with the read-only (RELRO) range, so
+  the unaligned RELRO ends of some of them are harmless on paper. A run on 16 KB pages is still open.
+
 ## Found and fixed by these tests
 
 - **Desktop players failed before the first frame.** The PC renderer still carried the template's

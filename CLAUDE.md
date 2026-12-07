@@ -154,8 +154,10 @@ Never edit VISION.md without the user's approval; update this summary in the sam
   - `Platform/` (`Buzzfield.Platform`): the device SDKs behind those interfaces: `AdMobAdService`,
     `UmpConsentService` (consent before any ad request; "Ad privacy choices" in Settings and a
     Privacy button in the shop for EEA/UK), `AndroidHaptics`,
-    `UnityIapStoreService` (Unity IAP 5 `StoreController`), `FirebaseServices` (Analytics,
-    Crashlytics, Consent Mode). `PlatformServices` picks them on Android/iOS players only; the
+    `UnityIapStoreService` (Unity IAP 5 `StoreController`; purchases are fetched again when the player
+    comes back, `StoreCatalog.refreshCooldownSeconds`), `FirebaseServices` (Analytics,
+    Crashlytics, Consent Mode). Analytics starts switched off in the manifest
+    (`Assets/Plugins/Android/BuzzfieldAnalytics.androidlib`) and comes on after the consent answer. `PlatformServices` picks them on Android/iOS players only; the
     editor, play mode tests and desktop players get the mocks.
   - `Save/` (`Buzzfield.Save`): `SaveManager` (JsonUtility, persistentDataPath, backup fallback).
     Bump `SaveMigration.CurrentVersion` and add a step whenever the `SaveData` layout changes.
@@ -194,7 +196,7 @@ Never edit VISION.md without the user's approval; update this summary in the sam
     overwrite an AAB of the same version code: run *Bump Version Code* (`BumpVersionCode`) first.
     It puts native symbol tables inside the AAB and writes a `*.symbols.zip` next to it (for
     Crashlytics or a manual Play upload).
-    Both builds force an External Dependency Manager resolve into `Assets/Plugins/Android/*Template*`.
+    Both builds target API 36 (fixed in `AndroidBuild`) and force an External Dependency Manager resolve into `Assets/Plugins/Android/*Template*`.
     Player builds rewrite some settings files (URP asset prefiltering, UnityConnect, batching);
     check `git diff` afterwards and revert what was not meant.
 - `Assets/_Project/Tests/EditMode/` — NUnit tests for `Core`
