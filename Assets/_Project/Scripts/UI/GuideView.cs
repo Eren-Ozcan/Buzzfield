@@ -15,6 +15,8 @@ namespace Buzzfield.UI
         [SerializeField] private RectTransform layer;
         [Tooltip("Four dim strips around the hole: above, below, left and right of the target.")]
         [SerializeField] private RectTransform[] dims;
+        [Tooltip("How far the dim reaches past the safe area, under the notch and the system bars.")]
+        [SerializeField, Min(0f)] private float screenBleed = 400f;
         [SerializeField] private RectTransform hand;
         [SerializeField] private RectTransform labelPill;
         [SerializeField] private TMP_Text label;
@@ -95,10 +97,12 @@ namespace Buzzfield.UI
             max = Vector2.Min(max, area.max);
 
             // Above, below, left, right of the hole; together they cover the rest of the screen.
-            Place(dims[0], new Vector2(area.xMin, max.y), area.max);
-            Place(dims[1], area.min, new Vector2(area.xMax, min.y));
-            Place(dims[2], new Vector2(area.xMin, min.y), new Vector2(min.x, max.y));
-            Place(dims[3], new Vector2(max.x, min.y), new Vector2(area.xMax, max.y));
+            Vector2 outerMin = area.min - Vector2.one * screenBleed;
+            Vector2 outerMax = area.max + Vector2.one * screenBleed;
+            Place(dims[0], new Vector2(outerMin.x, max.y), outerMax);
+            Place(dims[1], outerMin, new Vector2(outerMax.x, min.y));
+            Place(dims[2], new Vector2(outerMin.x, min.y), new Vector2(min.x, max.y));
+            Place(dims[3], new Vector2(max.x, min.y), new Vector2(outerMax.x, max.y));
 
             // The hand comes from below and right of the middle, tapping down on it.
             Vector2 centre = (min + max) * 0.5f;

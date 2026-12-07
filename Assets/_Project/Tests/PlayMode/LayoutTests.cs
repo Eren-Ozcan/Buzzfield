@@ -159,6 +159,25 @@ namespace Buzzfield.Tests.PlayMode
             Assert.That(report, Is.Empty, string.Join("\n", report));
         }
 
+        /// <summary>With a notch and system bars the panel keeps to the safe area, but its dim covers the whole screen.</summary>
+        [UnityTest]
+        public IEnumerator PanelDim_CoversTheScreenUnderTheNotch()
+        {
+            var safe = Object.FindAnyObjectByType<SafeArea>();
+            safe.enabled = false;
+            var root = (RectTransform)safe.transform;
+            root.anchorMin = new Vector2(0f, 0.03f);
+            root.anchorMax = new Vector2(1f, 0.95f);
+            yield return Press("SettingsButton");
+            Canvas.ForceUpdateCanvases();
+            Transform panel = Panel(Object.FindAnyObjectByType<SettingsPanelView>()).transform;
+            Rect dim = TestUi.ScreenRect((RectTransform)panel.Find("Scrim"));
+            Assert.That(dim.yMin <= 0f && dim.yMax >= Screen.height && dim.xMin <= 0f && dim.xMax >= Screen.width, $"The dim covers {Show(dim)}.");
+            Assert.That(TestUi.ScreenRect((RectTransform)panel).yMax, Is.LessThan(Screen.height), "The panel itself stays below the notch.");
+            CloseEverything();
+            safe.enabled = true;
+        }
+
         static GameObject Panel(Component view) =>
             (GameObject)view.GetType().GetField("panel", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(view);
 

@@ -76,7 +76,8 @@ namespace Buzzfield.Editor
             AutoSize(label, 24f);
 
             var view = root.gameObject.AddComponent<GuideView>();
-            EditorAssets.Set(view, ("layer", layer), ("dims", dims), ("hand", hand), ("labelPill", pill), ("label", label));
+            EditorAssets.Set(view, ("layer", layer), ("dims", dims), ("hand", hand), ("labelPill", pill), ("label", label),
+                ("screenBleed", ScreenBleed));
             layer.gameObject.SetActive(false);
             return view;
         }

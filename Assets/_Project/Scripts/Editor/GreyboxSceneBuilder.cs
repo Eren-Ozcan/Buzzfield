@@ -737,6 +737,9 @@ namespace Buzzfield.Editor
             return view;
         }
 
+        /// <summary>How far a dim reaches past the safe area, in canvas units: more than any notch or system bar.</summary>
+        const float ScreenBleed = 400f;
+
         /// <summary>
         /// Full-screen dimmed backdrop that swallows taps, with a centred cream window: a soft
         /// shadow behind it and a header band in the <paramref name="accent"/> colour for the title.
@@ -745,8 +748,12 @@ namespace Buzzfield.Editor
         {
             RectTransform overlay = CreateRect(name, parent);
             Stretch(overlay);
-            var backdrop = overlay.gameObject.AddComponent<Image>();
-            backdrop.color = UiTheme.Scrim;
+            // The panel stays inside the safe area; its dim runs on under the notch and the system bars.
+            RectTransform scrim = CreateRect("Scrim", overlay);
+            Stretch(scrim);
+            scrim.offsetMin = Vector2.one * -ScreenBleed;
+            scrim.offsetMax = Vector2.one * ScreenBleed;
+            AddImage(scrim, null, UiTheme.Scrim, true);
 
             window = CreateRect("Window", overlay);
             window.anchorMin = window.anchorMax = new Vector2(0.5f, 0.5f);
