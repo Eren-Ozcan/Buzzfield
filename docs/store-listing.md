@@ -11,7 +11,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Step | State |
 | --- | --- |
 | Upload key (`android-keystore/`, backup in studio-private) | done 2026-09-29, SHA-1 `D8:AA:D7:2C:56:5C:8C:56:7D:AE:45:92:99:D4:F0:BC:FA:19:74:07` |
-| Release AAB (`Buzzfield > Android > Build Release AAB`) | built 2026-11-24: `Buzzfield-0.1.0-1.aab` (version 0.1.0, code 1, 50.9 MB), signed with the upload key (SHA-1 `D8:AA:...:07`); built 2026-12-01: `Buzzfield-0.1.0-2.aab` (code 2, 82.2 MB with native symbols inside, 51.9 MB download) |
+| Release AAB (`Buzzfield > Android > Build Release AAB`) | built 2026-11-24: `Buzzfield-0.1.0-1.aab` (version 0.1.0, code 1, 50.9 MB), signed with the upload key (SHA-1 `D8:AA:...:07`); built 2026-12-01: `Buzzfield-0.1.0-2.aab` (code 2, 82.2 MB with native symbols inside, 51.9 MB download); built 2026-12-23: `Buzzfield-0.1.1-3.aab` (version 0.1.1, code 3, 82.1 MB, target API 36), sent to the closed test (Alpha) the same day |
 | AdMob app, rewarded + interstitial units, 2/hour cap on the interstitial | done 2026-09-29 |
 | AdMob GDPR message "Buzzfield - AB tuzugu mesaji" (en; consent, manage options and do not consent buttons, all countries; app privacy URL `https://yilkgames.com/privacy-policy/`) | published 2026-11-24 |
 | Firebase project `buzzfield-bloom-idle`, Android app, upload + debug SHA-1 | done 2026-09-29 |
@@ -29,11 +29,11 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | App content done 2026-11-23: ads (yes), sign-in (none needed), advertising ID (yes: analytics, advertising, fraud prevention), government / finance / health (none), trader (yes, Terms `https://yilkgames.com/privacy-policy/#terms`) | saved, goes to review with the first release |
 | Content rating (IARC, contact yilkgamesstudio@gmail.com): no violence, fear, sex, gambling, language, drugs, crude humour; digital purchases yes, no random paid items, no trading, no chat, no location sharing. Result: Google Play 3+, PEGI 3, ESRB Everyone, USK 0, ClassInd 14+ | done 2026-11-23 |
 | Privacy policy URL `https://yilkgames.com/privacy-policy/` | saved 2026-11-23 |
-| Data safety (table below), target audience 13-15 / 16-17 / 18+ | saved 2026-11-24, goes to review with the first release |
+| Data safety (table below) | saved 2026-11-24, goes to review with the first release |
 | Buzzfield in the yilkgames.com privacy policy and account deletion page (ads, Firebase Analytics + Crashlytics, Play Billing, Delete my data), then deploy | done 2026-11-23, live; analytics now waits for the consent answer (`FirebaseServices`) as the policy says |
-| Target audience: 13+ (13-15, 16-17, 18+); under 13 would bring the Families policy (age gate, child-directed ads), which the game does not have | decided 2026-11-23, entered 2026-11-24 |
+| Target audience: 13+ (13-15, 16-17, 18+); under 13 would bring the Families policy (age gate, child-directed ads), which the game does not have | decided 2026-11-23, entered 2026-11-24; narrowed to 16+ (16-17, 18+) and saved 2026-12-23, sent for review with 0.1.1 |
 | Store settings: category Game > Simulation; contact email yilkgamesstudio@gmail.com, website `https://yilkgames.com` | saved 2026-12-01 (category goes to review with the next submission) |
-| Closed test with 12+ testers for 14+ days | track "Alpha" sent for review 2026-12-01 and live the same day at 16:23: version code 2 (0.1.0), all countries, list "Kapalı test testers" (19), feedback yilkgamesstudio@gmail.com. Checked 2026-12-23: 0 testers opted in, so the 14 days with 12+ testers have not started; testers join through `https://play.google.com/apps/testing/com.yilkgames.buzzfield` |
+| Closed test with 12+ testers for 14+ days | track "Alpha" sent for review 2026-12-01 and live the same day at 16:23: version code 2 (0.1.0), all countries, list "Kapalı test testers" (19), feedback yilkgamesstudio@gmail.com. 3 (0.1.1) sent for review 2026-12-23. Checked 2026-12-23: 0 testers opted in, so the 14 days with 12+ testers have not started; testers join through `https://play.google.com/apps/testing/com.yilkgames.buzzfield` |
 | yilkgames.com game card | waiting for card art |
 
 ## Main store listing (en-US, default language)
@@ -165,6 +165,6 @@ ephemeral, users cannot opt out in every region).
 | Device or other IDs (advertising ID, app instance ID) | analytics, advertising, fraud prevention | advertising, fraud prevention |
 
 Encrypted in transit: yes. Accounts: none, no outside sign-in. Data deletion URL:
-`https://yilkgames.com/account-deletion/#data-only`. Target audience 13+ (not for children), so
+`https://yilkgames.com/account-deletion/#data-only`. Target audience 16+ (not for children), so
 the Families policy does not apply. If the SDK set changes (a new analytics or ads SDK), update
 this table and the form.

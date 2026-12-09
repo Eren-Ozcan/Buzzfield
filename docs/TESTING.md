@@ -96,12 +96,22 @@ even when a step fails.
 
 ## Results, 2026-12-23
 
-- Editor: EditMode 430/430, PlayMode 169 passed and 4 skipped (explicit or player-only tests).
+- Editor: EditMode 430/430, PlayMode 170 passed and 4 skipped (explicit or player-only tests).
 - Device (POT-LX1, Android 10, development APK): every step passed. First frame 3.6 s after a cold
   start, 114 ms back from home, PSS 348-379 MB while playing, 403 MB after 5000 monkey events.
 - 16 KB pages: the APK is 16 KB zip-aligned, and in all 14 native libraries of
   `Buzzfield-0.1.0-2.aab` no writable data shares a 16 KB page with the read-only (RELRO) range, so
-  the unaligned RELRO ends of some of them are harmless on paper. A run on 16 KB pages is still open.
+  the unaligned RELRO ends of some of them are harmless on paper; the same holds for
+  `Buzzfield-0.1.1-3.aab`.
+- 16 KB pages, Android 16 (emulator, ARM translation, the 0.1.1 release bundle as a universal APK,
+  Vulkan): the garden, a swipe, Settings, the back button (closes the panel, then asks to quit) and
+  leaving and coming back all work, no crash, and Analytics logs nothing before the consent answer.
+  On OpenGL ES the game started and stayed alive, but the run did not get past the splash. A real
+  16 KB phone is still untested.
+- Emulator trap: the development APK crashes on Vulkan there (`vkSetDebugUtilsObjectNameEXT` in the
+  emulator's `vulkan.ranchu.so`), so use the release bundle. Before a run set
+  `settings put secure immersive_mode_confirmations confirmed` and
+  `settings put global hide_error_dialogs 1`: a system dialog takes the focus and Unity waits.
 
 ## Found and fixed by these tests
 
