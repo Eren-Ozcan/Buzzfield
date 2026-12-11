@@ -20,7 +20,7 @@ A portrait idle game where you raise a swarm of bees that carry nectar to the hi
 
 ## Never
 - Paid random items or gambling: every rare bee is bought at an open price. `[firm]` (store-listing.md:30; DEWDROPS.md:96)
-- A game for children under 13 (target 13+). `[firm]` (store-listing.md:34, 168)
+- A game for children under 13 (target 16+). `[firm]` (store-listing.md:34, 168)
 - Banners or app-open ads. `[firm]` (CLAUDE.md:240-241)
 - Selling Royal Jelly; making Dewdrops a progression requirement: every garden and Queen move opens with no ad and no purchase. `[firm]` (DEWDROPS.md:38, 48-49)
 - A fence or plot edge in the garden. `[flexible]` (CLAUDE.md:108)
