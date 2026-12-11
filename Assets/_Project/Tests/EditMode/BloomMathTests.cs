@@ -84,5 +84,15 @@ namespace Buzzfield.Tests.EditMode
             Assert.That(BloomMath.Influence(0f, 0f, 2.5f), Is.EqualTo(0f));
             Assert.That(BloomMath.Influence(1f, 0f, 0f), Is.EqualTo(0f));
         }
+
+        [Test]
+        public void EdgeBlend_FullAtTheEdgeAndGoneAtTheWidth()
+        {
+            Assert.That(BloomMath.EdgeBlend(0f, 6f), Is.EqualTo(1f));
+            Assert.That(BloomMath.EdgeBlend(-1f, 6f), Is.EqualTo(1f));
+            Assert.That(BloomMath.EdgeBlend(3f, 6f), Is.EqualTo(0.5f).Within(1e-5f));
+            Assert.That(BloomMath.EdgeBlend(6f, 6f), Is.EqualTo(0f));
+            Assert.That(BloomMath.EdgeBlend(0f, 0f), Is.EqualTo(0f));
+        }
     }
 }

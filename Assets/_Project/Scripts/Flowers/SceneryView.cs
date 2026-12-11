@@ -17,12 +17,16 @@ namespace Buzzfield.Flowers
 
         private Material[] materials;
 
+        /// <summary>The tint of the land right now; the ground's far edge takes it too, so both fade alike.</summary>
+        public Color Tint { get; private set; } = Color.white;
+
         /// <summary>0 = faded, 1 = full colour.</summary>
         public void SetBloom(float fraction)
         {
             if (materials == null)
                 CopyMaterials();
             Color tint = Color.Lerp(fadedTint, Color.white, fraction);
+            Tint = tint;
             for (int i = 0; i < materials.Length; i++)
                 materials[i].SetColor(BaseColorId, tint);
         }

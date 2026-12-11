@@ -51,5 +51,17 @@ namespace Buzzfield.Core
             float t = 1f - (float)Math.Sqrt(distanceSq) / radius;
             return bloom * t * t * (3f - 2f * t);
         }
+
+        /// <summary>
+        /// Share of the meadow colour in a ground tile <paramref name="distance"/> inside the ground's
+        /// edge: 1 at the edge, falling smoothly to 0 at <paramref name="width"/>.
+        /// </summary>
+        public static float EdgeBlend(float distance, float width)
+        {
+            if (width <= 0f || distance >= width)
+                return 0f;
+            float t = 1f - Math.Max(0f, distance) / width;
+            return t * t * (3f - 2f * t);
+        }
     }
 }

@@ -37,6 +37,11 @@ namespace Buzzfield.Flowers
         [Tooltip("Rough size of one light or dark ground patch in world units.")]
         [SerializeField, Min(0.5f)] private float groundPatchSize = 5f;
 
+        [Tooltip("Colour of the ground at its far edge, where it meets the meadow behind the garden.")]
+        [SerializeField] private Color groundEdgeColor = new Color(0.388f, 0.643f, 0.25f);
+        [Tooltip("World units over which the ground fades into the meadow; 0 = a hard edge while the garden is dry.")]
+        [SerializeField, Min(0f)] private float groundEdgeFade = 9f;
+
         [Header("Garden Complete")]
         [SerializeField] private ParticleSystem confettiPrefab;
         [SerializeField, Min(0.05f)] private float completePulseDuration = 0.8f;
@@ -56,6 +61,8 @@ namespace Buzzfield.Flowers
         public float GardenWideGreen => gardenWideGreen;
         public float GroundPatchStrength => groundPatchStrength;
         public float GroundPatchSize => groundPatchSize;
+        public Color GroundEdgeColor => groundEdgeColor;
+        public float GroundEdgeFade => groundEdgeFade;
         public ParticleSystem ConfettiPrefab => confettiPrefab;
         public float CompletePulseDuration => completePulseDuration;
         public float CompletePulseScale => completePulseScale;

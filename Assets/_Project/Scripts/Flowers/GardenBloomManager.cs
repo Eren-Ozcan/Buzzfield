@@ -24,6 +24,7 @@ namespace Buzzfield.Flowers
         private Color32[] tileColors;
         private float[] tileGreen;
         private float[] tileShade;
+        private float[] tileEdge;
         private readonly ParticlePool bursts;
         private readonly ParticleSystem confetti;
         private int bloomedCount;
@@ -85,6 +86,7 @@ namespace Buzzfield.Flowers
             tileColors = new Color32[Mathf.Max(1, grid.x) * Mathf.Max(1, grid.y)];
             tileGreen = new float[tileColors.Length];
             tileShade = GroundShade(config);
+            tileEdge = GroundEdge(config);
             PlaceEffects(instance.Root);
             RefreshGround();
             groundDirty = false;
@@ -301,13 +303,38 @@ namespace Buzzfield.Flowers
 
             Color grey = settings.GroundGrey;
             Color green = settings.GroundGreen;
+            Color edge = settings.GroundEdgeColor * (scenery != null ? scenery.Tint : Color.white);
             for (int i = 0; i < tileColors.Length; i++)
             {
                 Color color = Color.Lerp(grey, green, tileGreen[i]) * tileShade[i];
+                color = Color.Lerp(color, edge, tileEdge[i]);
                 color.a = 1f;
                 tileColors[i] = color;
             }
             ground.SetTiles(tileColors);
+        }
+
+        /// <summary>
+        /// Share of the meadow colour per tile: full at the far edge, the only one on screen, so the dry
+        /// ground runs into the land behind it. The patch noise shifts the fade, so it never reads as a line.
+        /// </summary>
+        private float[] GroundEdge(GardenConfig config)
+        {
+            Vector2Int grid = config.TileGrid;
+            var edge = new float[Mathf.Max(1, grid.x) * Mathf.Max(1, grid.y)];
+            float width = settings.GroundEdgeFade;
+            // The last row of tile centres already takes the full meadow colour.
+            float farRow = config.TileCenter(0, grid.y - 1).y;
+            float frequency = 1f / settings.GroundPatchSize;
+            var offset = new Vector2(config.DecorSeed * 11.9f, config.DecorSeed * 23.1f);
+            for (int y = 0; y < grid.y; y++)
+            for (int x = 0; x < grid.x; x++)
+            {
+                Vector2 center = config.TileCenter(x, y);
+                float noise = Mathf.PerlinNoise(center.x * frequency + offset.x, center.y * frequency + offset.y);
+                edge[y * grid.x + x] = BloomMath.EdgeBlend((farRow - center.y) * (0.6f + noise), width);
+            }
+            return edge;
         }
 
         /// <summary>Broad light and dark patches over the ground, seeded by the garden so it always looks the same.</summary>
