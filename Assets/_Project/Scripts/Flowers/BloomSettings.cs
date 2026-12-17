@@ -28,12 +28,12 @@ namespace Buzzfield.Flowers
         [SerializeField, Min(0f)] private float bloomedTargetPenalty = 10f;
 
         [Header("Ground")]
-        [SerializeField] private Color groundGrey = new Color(0.56f, 0.56f, 0.53f);
+        [SerializeField] private Color groundGrey = new Color(0.62f, 0.56f, 0.45f);
         [SerializeField] private Color groundGreen = new Color(0.38f, 0.68f, 0.3f);
         [Tooltip("Green every tile gets at 100% garden bloom, so gaps between flowers fill in too.")]
-        [SerializeField, Range(0f, 1f)] private float gardenWideGreen = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float gardenWideGreen = 0.85f;
         [Tooltip("How much broad light and dark patches shade the ground (0.06 = +-6%), so the lawn is not one flat colour.")]
-        [SerializeField, Range(0f, 0.3f)] private float groundPatchStrength = 0.12f;
+        [SerializeField, Range(0f, 0.3f)] private float groundPatchStrength = 0.16f;
         [Tooltip("Rough size of one light or dark ground patch in world units.")]
         [SerializeField, Min(0.5f)] private float groundPatchSize = 5f;
 

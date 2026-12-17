@@ -63,7 +63,7 @@ namespace Buzzfield.Flowers
 
         [Header("Tint")]
         [Tooltip("Colour tinted decor leans toward in a garden that has not bloomed at all.")]
-        [SerializeField] private Color dryColor = new Color(0.66f, 0.64f, 0.55f);
+        [SerializeField] private Color dryColor = new Color(0.62f, 0.6f, 0.36f);
         [Tooltip("How far tinted decor leans toward the dry colour before any bloom; below 1 a bush stays a bush.")]
         [SerializeField, Range(0f, 1f)] private float dryStrength = 0.7f;
 
