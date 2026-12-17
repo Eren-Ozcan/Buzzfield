@@ -78,6 +78,8 @@ namespace Buzzfield.Tests.PlayMode
             {
                 yield return Resize(screen);
                 Measure("HUD new game", screen, null);
+                if (screen == new Vector2Int(1080, 2400))
+                    SaveShot("layout_hud_new_game_1080x2400");
             }
 
             yield return MoveQueen();
@@ -157,6 +159,32 @@ namespace Buzzfield.Tests.PlayMode
             if (spilled.Count > 0)
                 report.Add("text spilling out of its box:\n  " + string.Join("\n  ", spilled));
             Assert.That(report, Is.Empty, string.Join("\n", report));
+        }
+
+        /// <summary>The "show me" hint for the first upgrade: its line and hand stay on screen on every shape.</summary>
+        [UnityTest]
+        public IEnumerator GuideHint_StaysOnScreen()
+        {
+            game.DebugGrantHoney(BigNumber.FromDouble(5));
+            // The game shows it only after the swipe lesson; the layout is the same, so open it here.
+            var guide = Object.FindAnyObjectByType<GuideView>(FindObjectsInactive.Include);
+            var target = (RectTransform)GameObject.Find("AddBeeButton").transform;
+            RectTransform Part(string field) =>
+                (RectTransform)typeof(GuideView).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(guide);
+            foreach (Vector2Int screen in Screens)
+            {
+                yield return Resize(screen);
+                guide.Show(target, Strings.TutorialUpgrade);
+                Canvas.ForceUpdateCanvases();
+                foreach (string part in new[] { "labelPill", "hand" })
+                {
+                    Rect r = TestUi.ScreenRect(Part(part));
+                    Assert.That(r.xMin >= 0f && r.yMin >= 0f && r.xMax <= screen.x && r.yMax <= screen.y, $"{part} at {Show(r)} on {screen.x}x{screen.y}");
+                }
+                if (screen == new Vector2Int(1080, 2400))
+                    SaveShot("layout_guide_1080x2400");
+            }
+            yield return Resize(Vector2Int.zero);
         }
 
         /// <summary>With a notch and system bars the panel keeps to the safe area, but its dim covers the whole screen.</summary>

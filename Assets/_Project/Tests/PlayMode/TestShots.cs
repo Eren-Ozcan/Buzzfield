@@ -16,7 +16,6 @@ namespace Buzzfield.Tests.PlayMode
             var target = new RenderTexture(width, height, 24);
             float oldAspect = cam.aspect;
             cam.aspect = width / (float)height;
-            cam.SendMessage("Refit", SendMessageOptions.DontRequireReceiver);
             cam.targetTexture = target;
             // Overlay canvases skip camera renders; switch to camera space for the shot.
             Canvas canvas = Object.FindAnyObjectByType<Canvas>();
@@ -28,6 +27,8 @@ namespace Buzzfield.Tests.PlayMode
                 canvas.planeDistance = cam.nearClipPlane + 0.1f;
                 Canvas.ForceUpdateCanvases();
             }
+            // After the canvas has the shot's size: the garden is framed between its HUD rows.
+            cam.SendMessage("Refit", SendMessageOptions.DontRequireReceiver);
             cam.Render();
             if (canvas != null)
                 canvas.renderMode = oldMode;
