@@ -16,7 +16,10 @@ namespace Buzzfield.Ads
         /// <summary>The player is in a region (EEA, UK) that needs a way back to the consent choices.</summary>
         bool PrivacyOptionsRequired { get; }
 
-        /// <summary>Raised when the consent choices are settled or changed, with the Consent Mode flags.</summary>
+        /// <summary>
+        /// Raised when the consent choices are settled or changed, with the Consent Mode flags; not
+        /// while they are still open (no connection yet).
+        /// </summary>
         event Action<TcfConsent> ConsentChanged;
 
         /// <summary>Updates the consent state and shows the form when required; <paramref name="onDone"/> runs once.</summary>

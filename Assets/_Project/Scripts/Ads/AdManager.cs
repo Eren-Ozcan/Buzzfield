@@ -25,6 +25,9 @@ namespace Buzzfield.Ads
         private float interstitialRetryLeft = -1f;
         private float settledFor;
         private bool started;
+        private bool consentRunning;
+        private bool initStarted;
+        private bool disposed;
 
         public AdManager(IAdService service, IConsentService consent, AdSettings settings,
             Func<bool> isModalOpen, Func<double> utcNow)
@@ -72,11 +75,25 @@ namespace Buzzfield.Ads
             if (started)
                 return;
             started = true;
-            consent.RequestConsent(HandleConsentDone);
+            RequestConsent();
+        }
+
+        /// <summary>
+        /// The player came back to the game: asks for consent again when the last try got no answer
+        /// (a first launch without a connection), or the session would stay without ads.
+        /// </summary>
+        public void RetryConsent()
+        {
+            if (started && !consentRunning && !consent.CanRequestAds)
+                RequestConsent();
         }
 
         /// <summary>Reopens the consent form (the Privacy button).</summary>
-        public void ShowPrivacyOptions(Action onDone) => consent.ShowPrivacyOptions(onDone);
+        public void ShowPrivacyOptions(Action onDone) => consent.ShowPrivacyOptions(() =>
+        {
+            InitializeOnce();
+            onDone?.Invoke();
+        });
 
         /// <summary>
         /// A rewarded ad could be shown now. <paramref name="fromOpenPanel"/> is for the ad
@@ -128,9 +145,11 @@ namespace Buzzfield.Ads
         public void Tick(float unscaledDeltaTime)
         {
             tickable?.Tick(unscaledDeltaTime);
-            if (TickRetry(ref rewardedRetryLeft, unscaledDeltaTime))
-                service.LoadRewarded();
+            TickRetry(ref rewardedRetryLeft, unscaledDeltaTime);
             TickRetry(ref interstitialRetryLeft, unscaledDeltaTime);
+            // After a failed load's wait, and when a loaded ad got too old to show.
+            if (IsReady && rewardedRetryLeft < 0f && !service.IsRewardedReady && !service.IsShowing)
+                service.LoadRewarded();
         }
 
         /// <summary>
@@ -164,25 +183,38 @@ namespace Buzzfield.Ads
 
         public void Dispose()
         {
+            disposed = true;
             service.Opened -= HandleOpened;
             service.RewardedLoadFailed -= HandleRewardedLoadFailed;
             service.InterstitialLoadFailed -= HandleInterstitialLoadFailed;
+            (service as IDisposable)?.Dispose();
         }
 
-        /// <summary>Counts a retry wait down; true once when it runs out.</summary>
-        private static bool TickRetry(ref float left, float deltaTime)
+        /// <summary>Counts a retry wait down; it is over below zero.</summary>
+        private static void TickRetry(ref float left, float deltaTime)
         {
-            if (left < 0f)
-                return false;
-            left -= deltaTime;
-            return left < 0f;
+            if (left >= 0f)
+                left -= deltaTime;
+        }
+
+        private void RequestConsent()
+        {
+            consentRunning = true;
+            consent.RequestConsent(HandleConsentDone);
         }
 
         private void HandleConsentDone()
         {
+            consentRunning = false;
+            InitializeOnce();
+        }
+
+        private void InitializeOnce()
+        {
             // Without consent (or where ads are not allowed) the game simply offers no ads.
-            if (!consent.CanRequestAds)
+            if (disposed || initStarted || !consent.CanRequestAds)
                 return;
+            initStarted = true;
             service.Initialize(service.LoadRewarded);
         }
 

@@ -40,6 +40,13 @@ namespace Buzzfield.Core
             SecondsUntilAllowed(nowUtc, lastAdUtc, minGapSeconds) <= 0;
 
         /// <summary>
+        /// A loaded ad can still be shown: ad networks drop one about an hour after it loaded. A
+        /// clock that moved far either way makes it stale too, which only costs a new load.
+        /// </summary>
+        public static bool IsFresh(double nowUtc, double loadedUtc, double maxAgeSeconds) =>
+            Math.Abs(nowUtc - loadedUtc) < maxAgeSeconds;
+
+        /// <summary>
         /// Whether an interstitial may follow the natural break that just ended. A paying
         /// player never gets one; a new player (less than <paramref name="minPlaySeconds"/>
         /// of play or fewer than <paramref name="minQueenMoves"/> moves) neither; everyone

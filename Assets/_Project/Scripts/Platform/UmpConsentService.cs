@@ -64,8 +64,7 @@ namespace Buzzfield.Platform
                 {
                     if (formError != null)
                         Debug.LogWarning("Consent form failed: " + formError.Message);
-                    CanRequestAds = ConsentInformation.CanRequestAds();
-                    ConsentChanged?.Invoke(ReadTcfConsent());
+                    Settle();
                     onDone?.Invoke();
                 }));
             }));
@@ -77,10 +76,21 @@ namespace Buzzfield.Platform
             {
                 if (error != null)
                     Debug.LogWarning("Privacy options failed: " + error.Message);
-                CanRequestAds = ConsentInformation.CanRequestAds();
-                ConsentChanged?.Invoke(ReadTcfConsent());
+                Settle();
                 onDone?.Invoke();
             }));
+        }
+
+        /// <summary>
+        /// Reads where consent stands. While it is still open (no connection on the first launch, a
+        /// form that failed) nobody is told: the region is unknown then, and unknown must not read
+        /// as "outside the EEA", which would switch analytics on without an answer.
+        /// </summary>
+        private void Settle()
+        {
+            CanRequestAds = ConsentInformation.CanRequestAds();
+            if (CanRequestAds)
+                ConsentChanged?.Invoke(ReadTcfConsent());
         }
 
         /// <summary>The IAB TCF strings UMP wrote to the default SharedPreferences.</summary>

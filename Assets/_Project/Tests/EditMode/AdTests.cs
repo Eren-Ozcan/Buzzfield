@@ -9,6 +9,14 @@ namespace Buzzfield.Tests.EditMode
 {
     public class AdPacingTests
     {
+        [TestCase(0, true)]
+        [TestCase(3299, true)]
+        [TestCase(3300, false)]
+        [TestCase(8 * 3600, false)]
+        [TestCase(-7200, false)]
+        public void LoadedAd_IsFreshForAWhile(double age, bool fresh) =>
+            Assert.That(AdPacing.IsFresh(100_000 + age, 100_000, 3300), Is.EqualTo(fresh));
+
         [Test]
         public void NoStamp_Allowed()
         {
@@ -115,15 +123,24 @@ namespace Buzzfield.Tests.EditMode
             public event Action<TcfConsent> ConsentChanged;
 #pragma warning restore 0067
 
-            public void RequestConsent(Action onDone) => pending = onDone;
+            public void RequestConsent(Action onDone)
+            {
+                Requests++;
+                pending = onDone;
+            }
 
             public void ShowPrivacyOptions(Action onDone) => onDone?.Invoke();
+
+            public int Requests { get; private set; }
 
             public void Grant()
             {
                 CanRequestAds = true;
                 pending?.Invoke();
             }
+
+            /// <summary>No connection: the flow ends without an answer.</summary>
+            public void Fail() => pending?.Invoke();
         }
 
         [SetUp]
@@ -184,6 +201,75 @@ namespace Buzzfield.Tests.EditMode
             consent.Grant();
             Assert.That(service.IsInitialized);
             Assert.That(service.IsLoading);
+        }
+
+        [Test]
+        public void ConsentWithoutAnAnswer_IsAskedAgainOnReturn_UntilItIsSettled()
+        {
+            ads.RetryConsent();
+            Assert.That(consent.Requests, Is.Zero, "Not before the first launch step.");
+            ads.Start();
+            ads.RetryConsent();
+            Assert.That(consent.Requests, Is.EqualTo(1), "One question at a time.");
+            consent.Fail();
+            Assert.That(service.IsInitialized, Is.False);
+
+            ads.RetryConsent();
+            Assert.That(consent.Requests, Is.EqualTo(2));
+            consent.Grant();
+            Assert.That(service.IsInitialized);
+            ads.RetryConsent();
+            Assert.That(consent.Requests, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void AdThatWentStale_IsLoadedAgain()
+        {
+            var fake = new FakeAdService();
+            var manager = new AdManager(fake, consent, settings, () => false, () => now);
+            manager.Start();
+            consent.Grant();
+            Assert.That(fake.Loads, Is.EqualTo(1));
+            fake.IsRewardedReady = true;
+            manager.Tick(1f);
+            Assert.That(fake.Loads, Is.EqualTo(1));
+
+            fake.IsRewardedReady = false;
+            manager.Tick(1f);
+            Assert.That(fake.Loads, Is.EqualTo(2));
+
+            // A failed load waits its turn.
+            fake.Fail();
+            manager.Tick(1f);
+            Assert.That(fake.Loads, Is.EqualTo(2));
+            manager.Tick(settings.LoadRetrySeconds);
+            Assert.That(fake.Loads, Is.EqualTo(3));
+            manager.Dispose();
+        }
+
+        /// <summary>A service whose ad readiness the test sets.</summary>
+        private sealed class FakeAdService : IAdService
+        {
+            public int Loads { get; private set; }
+            public bool IsInitialized { get; private set; }
+            public bool IsRewardedReady { get; set; }
+            public bool IsInterstitialReady => false;
+            public bool IsShowing => false;
+#pragma warning disable 0067
+            public event Action Opened;
+            public event Action<string> InterstitialLoadFailed;
+#pragma warning restore 0067
+            public event Action<string> RewardedLoadFailed;
+            public void Fail() => RewardedLoadFailed?.Invoke("No fill.");
+            public void Initialize(Action onDone)
+            {
+                IsInitialized = true;
+                onDone?.Invoke();
+            }
+            public void LoadRewarded() => Loads++;
+            public void LoadInterstitial() { }
+            public void ShowRewarded(Action<bool> onComplete) => onComplete?.Invoke(false);
+            public void ShowInterstitial(Action onClosed) => onClosed?.Invoke();
         }
 
         [Test]
