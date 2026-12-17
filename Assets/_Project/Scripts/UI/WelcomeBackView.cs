@@ -65,7 +65,7 @@ namespace Buzzfield.UI
         {
             canWatchAd = canWatch;
             watchAd = watch;
-            adOfferText = string.Format(Strings.OfflineAdOfferFormat, adMultiplier.ToString("0.#"));
+            adOfferText = string.Format(Strings.OfflineAdOfferFormat, adMultiplier.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture));
             adLabel.text = adOfferText;
         }
 

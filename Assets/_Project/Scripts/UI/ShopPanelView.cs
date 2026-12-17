@@ -295,7 +295,7 @@ namespace Buzzfield.UI
                 case ProductIds.RemoveAds:
                     return Strings.ProductRemoveAdsBody;
                 case ProductIds.PermanentHoney2x:
-                    return string.Format(Strings.ProductHoney2xBodyFormat, catalog.PermanentHoneyMultiplier.ToString("0.#"));
+                    return string.Format(Strings.ProductHoney2xBodyFormat, catalog.PermanentHoneyMultiplier.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture));
                 case ProductIds.StarterPack:
                     catalog.TryGet(productId, out StoreProduct pack);
                     return string.Format(Strings.ProductStarterPackBodyFormat, pack.dewGrant, TimeFormat.Duration(pack.honeySecondsGrant));

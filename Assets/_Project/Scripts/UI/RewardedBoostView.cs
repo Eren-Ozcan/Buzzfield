@@ -58,7 +58,7 @@ namespace Buzzfield.UI
             utcNow = utcClock;
             canWatchAd = canWatch;
             watchAd = watch;
-            multiplierText = boosts.RewardedHoneyMultiplier.ToString("0.#");
+            multiplierText = boosts.RewardedHoneyMultiplier.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
             offerText = string.Format(Strings.RewardedBoostOfferFormat, multiplierText,
                 TimeFormat.Duration(boosts.RewardedDurationSeconds));
             for (int i = 0; i < DurationFormats.Length; i++)

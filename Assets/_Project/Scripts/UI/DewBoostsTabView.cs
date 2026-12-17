@@ -169,7 +169,7 @@ namespace Buzzfield.UI
                 return;
             }
             DewBoostEntry next = line.Entries[1];
-            string multiplier = next.multiplier.ToString("0.#");
+            string multiplier = next.multiplier.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
             string duration = TimeFormat.Duration(next.secondsLeft);
             queueText.text = line.Count == 2
                 ? string.Format(Strings.BoostQueuedFormat, multiplier, duration)
@@ -199,14 +199,14 @@ namespace Buzzfield.UI
             }
             setStatus?.Invoke(offer.kind == DewOfferKind.TimeSkip
                 ? string.Format(Strings.TimeSkipDoneFormat, NumberFormat.Abbreviate(honey))
-                : string.Format(Strings.BoostBoughtFormat, offer.multiplier.ToString("0.#"), TimeFormat.Duration(offer.seconds)));
+                : string.Format(Strings.BoostBoughtFormat, offer.multiplier.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture), TimeFormat.Duration(offer.seconds)));
             bodyTimer = 0f;
             Refresh(0f);
         }
 
         private static string Title(DewOffer offer) => offer.kind == DewOfferKind.TimeSkip
             ? string.Format(Strings.TimeSkipFormat, TimeFormat.Duration(offer.seconds))
-            : string.Format(Strings.HoneyBoostFormat, offer.multiplier.ToString("0.#"), TimeFormat.Duration(offer.seconds));
+            : string.Format(Strings.HoneyBoostFormat, offer.multiplier.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture), TimeFormat.Duration(offer.seconds));
 
         private void MarkQueueDirty() => queueDirty = true;
 

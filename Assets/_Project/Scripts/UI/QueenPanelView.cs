@@ -207,12 +207,12 @@ namespace Buzzfield.UI
 
         private void RefreshQueen()
         {
-            SetText(levelText, string.Format(Strings.QueenLevelFormat, queen.Level, queen.HoneyMultiplier.ToString("0.##")));
+            SetText(levelText, string.Format(Strings.QueenLevelFormat, queen.Level, queen.HoneyMultiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
             SetText(nextLevelText, queen.IsMaxLevel
                 ? Strings.QueenMaxLevel
                 : string.Format(Strings.QueenNextLevelFormat, NumberFormat.Abbreviate(prestige.LifetimeJelly),
                     NumberFormat.Abbreviate(BigNumber.FromDouble(Math.Ceiling(queen.NextLevelJelly - 1e-6))),
-                    queen.Level + 1, queen.NextHoneyMultiplier.ToString("0.##")));
+                    queen.Level + 1, queen.NextHoneyMultiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
 
             for (int i = 0; i < abilityRows.Length; i++)
             {
@@ -253,7 +253,7 @@ namespace Buzzfield.UI
         /// <summary>Described by effect, so a new ability that reuses an effect needs no new text.</summary>
         private static string AbilityBody(QueenAbility ability)
         {
-            string amount = ability.EffectPerLevel.ToString("0.##");
+            string amount = ability.EffectPerLevel.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
             string format;
             switch (ability.Effect)
             {

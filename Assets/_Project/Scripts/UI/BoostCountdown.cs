@@ -38,7 +38,7 @@ namespace Buzzfield.UI
             if (multiplier != shownMultiplier)
             {
                 shownMultiplier = multiplier;
-                string number = multiplier.ToString("0.#");
+                string number = multiplier.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
                 for (int i = 0; i < DurationFormats.Length; i++)
                     formats[i] = string.Format(template, number, DurationFormats[i]);
             }
