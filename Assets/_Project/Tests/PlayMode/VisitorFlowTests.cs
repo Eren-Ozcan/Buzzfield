@@ -110,6 +110,26 @@ namespace Buzzfield.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator QueenMove_DropsTheDoubleItOffer()
+        {
+            yield return WaitForAd();
+            Assert.That(game.DebugLaunchButterfly());
+            yield return new WaitForSeconds(3f);
+            TapButterfly();
+            var offer = Object.FindAnyObjectByType<GiftOfferView>();
+            Assert.That(offer.IsShowing);
+
+            foreach (Flower flower in game.Flowers.Flowers)
+                game.Flowers.Activate(flower);
+            foreach (Flower flower in game.Flowers.Flowers)
+                TestBloom.UntilBloomed(game, flower);
+            game.Economy.Grant(game.Prestige.MoveCost);
+            Assert.That(game.TryMoveQueen());
+            Assert.That(offer.IsShowing, Is.False);
+            Assert.That(game.TryWatchGiftAd(), Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator TapBesideTheButterfly_DoesNotCatchIt()
         {
             Assert.That(game.DebugLaunchButterfly());

@@ -23,6 +23,9 @@ namespace Buzzfield.Game
         private LifetimeStats stats = new LifetimeStats();
         private float autosaveTimer;
 
+        /// <summary>Most play time one frame can add.</summary>
+        private const float MaxPlayStepSeconds = 1f;
+
         /// <summary>Clock and rate of the loaded save; null for a new game.</summary>
         private ClockStamp? loadedClock;
         private BigNumber loadedRate;
@@ -41,8 +44,14 @@ namespace Buzzfield.Game
         /// </summary>
         private bool pausedByOverlay;
 
-        /// <summary>A return that waits for trusted time (the device rebooted while away).</summary>
+        /// <summary>
+        /// A return that waits for trusted time (the device rebooted while away). It stays until
+        /// the time arrives, also through a short trip to another app, and the save keeps its clock.
+        /// </summary>
         private PendingReturn? pendingReturn;
+
+        /// <summary>A Welcome back that waits until nothing else is on screen; its honey is already credited.</summary>
+        private WaitingWelcome? waitingWelcome;
 
         public SaveSource LastLoadSource => saveManager.LastLoadSource;
 
@@ -59,6 +68,14 @@ namespace Buzzfield.Game
             public double MonotonicNow;
             /// <summary>The boost line as it was when the player left; the live one runs on meanwhile.</summary>
             public DewBoostQueue Boosts;
+        }
+
+        private struct WaitingWelcome
+        {
+            public BigNumber Amount;
+            public double AwaySeconds;
+            public bool CapReached;
+            public double CapSeconds;
         }
 
         private void InitSave()
@@ -95,6 +112,13 @@ namespace Buzzfield.Game
             Capture(saveData);
             lastStamp = saveData.clock;
             lastRate = saveData.offlineRate.ToBigNumber();
+            if (pendingReturn.HasValue)
+            {
+                // Not paid yet: a kill before trusted time arrives must not lose that absence, so
+                // the file keeps the moment the player really left.
+                saveData.clock = pendingReturn.Value.Stamp;
+                saveData.offlineRate = BigNumberData.From(pendingReturn.Value.Rate);
+            }
             saveManager.Save(saveData);
             autosaveTimer = gameSettings.AutosaveIntervalSeconds;
         }
@@ -152,7 +176,8 @@ namespace Buzzfield.Game
 
         private void TickAutosave(float unscaledDeltaTime)
         {
-            stats.playSeconds += unscaledDeltaTime;
+            // The first frame after a stay in the background can be as long as the stay itself.
+            stats.playSeconds += Mathf.Min(unscaledDeltaTime, MaxPlayStepSeconds);
             autosaveTimer -= unscaledDeltaTime;
             if (autosaveTimer <= 0f)
                 SaveNow();
@@ -174,12 +199,14 @@ namespace Buzzfield.Game
             if (!paused)
                 return;
             paused = false;
-            pendingReturn = null;
             // Before this frame's tick: the boost line still stands where the player left it.
             EvaluateReturn(lastStamp, lastRate, boosts.DewBoosts, GameClock.DeviceUtc, GameClock.MonotonicSeconds);
             // Back from an ad or the payment sheet is not a new session.
             if (!pausedByOverlay)
+            {
                 ArmDailyAutoOpen();
+                ads.RetryConsent();
+            }
             NoteToday();
             pausedByOverlay = false;
             SaveNow();
@@ -209,6 +236,9 @@ namespace Buzzfield.Game
                     ApplyOffline(result, capSeconds);
                     break;
                 case OfflineStatus.PendingTrustedTime:
+                    // The first absence still waiting is the long one; it is not replaced.
+                    if (pendingReturn.HasValue)
+                        break;
                     // A copy: the live line keeps running until trusted time arrives.
                     var snapshot = new DewBoostQueue();
                     snapshot.Restore(boostsAtLeave.Capture(), boostsAtLeave.AnchorUtc);
@@ -260,7 +290,38 @@ namespace Buzzfield.Game
                 return;
             GrantOffline(result.Amount);
             if (result.ElapsedSeconds >= offlineSettings.MinAwaySeconds && !pausedByOverlay)
-                OfferOfflineAd(result.Amount, result.ElapsedSeconds, result.CapReached, capSeconds);
+                QueueWelcomeBack(result.Amount, result.ElapsedSeconds, result.CapReached, capSeconds);
+        }
+
+        /// <summary>
+        /// Opens Welcome back now when the screen is free, else once it is: the player may have left
+        /// with a panel open, and trusted time can arrive in the middle of play.
+        /// </summary>
+        private void QueueWelcomeBack(BigNumber amount, double awaySeconds, bool capReached, double capSeconds)
+        {
+            var next = new WaitingWelcome { Amount = amount, AwaySeconds = awaySeconds, CapReached = capReached, CapSeconds = capSeconds };
+            if (waitingWelcome.HasValue)
+            {
+                // Left again before the first one showed: one panel for both.
+                next.Amount += waitingWelcome.Value.Amount;
+                next.AwaySeconds += waitingWelcome.Value.AwaySeconds;
+                next.CapReached |= waitingWelcome.Value.CapReached;
+            }
+            waitingWelcome = next;
+            TickWelcomeBack();
+        }
+
+        private void TickWelcomeBack()
+        {
+            if (!waitingWelcome.HasValue)
+                return;
+            // A Welcome back still open from the last return shows the new one instead.
+            bool replaces = welcomeBack.IsOpen && !backButton.IsQuitDialogOpen && !ads.IsShowing;
+            if (!replaces && !IsScreenFree())
+                return;
+            WaitingWelcome welcome = waitingWelcome.Value;
+            waitingWelcome = null;
+            OfferOfflineAd(welcome.Amount, welcome.AwaySeconds, welcome.CapReached, welcome.CapSeconds);
         }
 
         private void GrantOffline(BigNumber amount)

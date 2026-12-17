@@ -238,6 +238,79 @@ namespace Buzzfield.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator PendingReturn_SurvivesALeaveAndAKill_ThenPaysOnce()
+        {
+            game.SaveNow();
+            double honey = game.Economy.Honey.ToDouble();
+            ShiftSavedClock(-5 * 3600, -5 * 3600, 0, rate: 100);
+            double leftAt = TestSave.Files().Load().clock.lastSeenUtc;
+
+            GameSettings settings = Hidden<GameSettings>(game, "gameSettings");
+            FieldInfo fetch = typeof(GameSettings).GetField("fetchTrustedTime", BindingFlags.Instance | BindingFlags.NonPublic);
+            fetch.SetValue(settings, false);
+            try
+            {
+                yield return LoadMain();
+                Assert.That(game.LastOffline.Status, Is.EqualTo(OfflineStatus.PendingTrustedTime));
+
+                // A look at another app before the time server answered.
+                game.SendMessage("OnApplicationPause", true);
+                game.SendMessage("OnApplicationPause", false);
+                Assert.That(TestSave.Files().Load().clock.lastSeenUtc, Is.EqualTo(leftAt), "The file keeps the unpaid absence.");
+
+                // Killed and started again, still without a connection.
+                yield return LoadMain();
+                Assert.That(game.LastOffline.Status, Is.EqualTo(OfflineStatus.PendingTrustedTime));
+                Assert.That(game.Economy.Honey.ToDouble(), Is.EqualTo(honey).Within(50));
+
+                GameClock clock = Hidden<GameClock>(game, "clock");
+                clock.DebugTrustDeviceClock();
+                double cap = game.OfflineCapHours * 3600;
+                double pay = 100 * System.Math.Min(5 * 3600, cap) * game.OfflineEfficiency;
+                Assert.That(game.LastOffline.Status, Is.EqualTo(OfflineStatus.Credited));
+                Assert.That(game.Economy.Honey.ToDouble() - honey, Is.EqualTo(pay).Within(pay * 0.01));
+                Assert.That(game.IsWelcomeBackOpen);
+                Assert.That(TestSave.Files().Load().clock.lastSeenUtc, Is.EqualTo(GameClock.DeviceUtc).Within(5), "Paid: the clock moves on.");
+
+                double paid = game.Economy.Honey.ToDouble();
+                clock.DebugTrustDeviceClock();
+                Assert.That(game.Economy.Honey.ToDouble(), Is.EqualTo(paid));
+            }
+            finally
+            {
+                fetch.SetValue(settings, true);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ReturnWithAPanelOpen_WelcomeBackWaitsForIt()
+        {
+            var queen = Object.FindAnyObjectByType<QueenPanelView>();
+            queen.Open();
+            game.SendMessage("OnApplicationPause", true);
+            FieldInfo field = typeof(GameManager).GetField("lastStamp", BindingFlags.Instance | BindingFlags.NonPublic);
+            var stamp = (ClockStamp)field.GetValue(game);
+            stamp.lastSeenUtc -= 3600;
+            stamp.lastDeviceUtc -= 3600;
+            stamp.lastMonotonicSeconds -= 3600;
+            field.SetValue(game, stamp);
+            typeof(GameManager).GetField("lastRate", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(game, BigNumber.FromDouble(10));
+            double honey = game.Economy.Honey.ToDouble();
+            game.SendMessage("OnApplicationPause", false);
+
+            Assert.That(game.Economy.Honey.ToDouble(), Is.GreaterThan(honey), "The honey does not wait.");
+            yield return null;
+            Assert.That(queen.IsOpen);
+            Assert.That(game.IsWelcomeBackOpen, Is.False, "One panel at a time.");
+
+            queen.Close();
+            yield return null;
+            Assert.That(game.IsWelcomeBackOpen);
+            Object.FindAnyObjectByType<BackButtonHandler>().HandleBack();
+            Assert.That(game.IsWelcomeBackOpen, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator RewardedBoost_SurvivesReload()
         {
             game.Boosts.StartRewardedHoney(GameClock.DeviceUtc);

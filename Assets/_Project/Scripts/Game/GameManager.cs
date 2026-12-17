@@ -159,6 +159,7 @@ namespace Buzzfield.Game
             store.Tick(Time.unscaledDeltaTime);
             TickAutosave(Time.unscaledDeltaTime);
             TickGoals(Time.unscaledDeltaTime);
+            TickWelcomeBack();
             TickDaily(Time.unscaledDeltaTime);
             TickFeel(Time.unscaledDeltaTime);
             tweener.Tick(Time.unscaledDeltaTime);
@@ -202,6 +203,7 @@ namespace Buzzfield.Game
 
             // The honey cost is a gate only: the whole balance resets right after.
             BigNumber jelly = prestige.PreviewJelly(economy.RunHoneyEarned, fraction);
+            DropHoneyOffers();
             beeManager.DespawnAll();
             upgrades.ResetLevels();
             economy.ResetRun(Time.timeAsDouble);

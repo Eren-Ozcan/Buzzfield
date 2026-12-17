@@ -56,6 +56,8 @@ namespace Buzzfield.UI
         {
             if (quitDialog.activeSelf)
                 CloseQuitDialog();
+            else if (welcomeBack.IsOpen)
+                welcomeBack.Close();
             else if (queenPanel.IsConfirming)
                 queenPanel.CancelConfirm();
             else if (queenPanel.IsOpen)
@@ -70,8 +72,6 @@ namespace Buzzfield.UI
                 settingsPanel.CancelDelete();
             else if (settingsPanel.IsOpen)
                 settingsPanel.Close();
-            else if (welcomeBack.IsOpen)
-                welcomeBack.Close();
             else
                 quitDialog.SetActive(true);
         }

@@ -123,6 +123,7 @@ namespace Buzzfield.Game
 
         private void HandlePouchAdDone(bool rewarded)
         {
+            ResumeSound();
             if (rewarded)
             {
                 int amount = DewPouch.Roll(pouchRandom.NextDouble(), visitorSettings.PouchMinDew, visitorSettings.PouchMaxDew);
@@ -137,8 +138,22 @@ namespace Buzzfield.Game
             SaveNow();
         }
 
+        /// <summary>
+        /// The Queen moves: honey offers and unpaid absences of the garden she leaves go with it.
+        /// A pouch offer stays, its Dewdrops belong to no garden.
+        /// </summary>
+        private void DropHoneyOffers()
+        {
+            waitingWelcome = null;
+            pendingReturn = null;
+            giftAdExtra = BigNumber.Zero;
+            if (giftOffer.IsShowing && !giftOffer.IsPouch)
+                giftOffer.Finish();
+        }
+
         private void HandleGiftAdDone(bool rewarded)
         {
+            ResumeSound();
             BigNumber extra = giftAdExtra;
             giftAdExtra = BigNumber.Zero;
             if (rewarded && !extra.IsZero)
