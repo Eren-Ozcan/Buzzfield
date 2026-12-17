@@ -5,8 +5,8 @@ pass before every Play upload.
 
 | Layer | Where | Time | Run |
 |---|---|---:|---|
-| EditMode (409) | `Assets/_Project/Tests/EditMode` | ~40 s | `Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults <file>` |
-| PlayMode (162) | `Assets/_Project/Tests/PlayMode` | ~7 min | `Unity.exe -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults <file>` |
+| EditMode (438) | `Assets/_Project/Tests/EditMode` | ~40 s | `Unity.exe -batchmode -projectPath . -runTests -testPlatform EditMode -testResults <file>` |
+| PlayMode (181) | `Assets/_Project/Tests/PlayMode` | ~14 min | `Unity.exe -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults <file>` |
 | Balance bot | `BalanceReportTests` (explicit) | ~2 min | add `-testFilter BalanceReportTests` to the PlayMode line |
 | Device pass | `scripts/android-device-tests.sh` | ~4 min | build the dev APK, connect a phone, run the script |
 
@@ -146,6 +146,12 @@ even when a step fails.
   small button's touch area to `UiFeedbackSettings.minTapSize` (120 canvas units, 48 dp on the
   common phones) through its graphic's raycast padding; nothing moves on screen.
 - Nine texts in `Strings` no screen used (old tier and flower names, a honey label).
+
+## Results, 2026-12-24
+
+- Editor: EditMode 438/438, PlayMode 177 passed and 4 skipped (explicit or player-only tests).
+- Not covered by a test: reloading an ad after 55 minutes on the real SDK, consent without a
+  connection and real purchases. No device pass was run on these changes.
 
 ## Known gaps
 
