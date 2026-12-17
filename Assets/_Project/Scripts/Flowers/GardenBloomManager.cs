@@ -108,6 +108,13 @@ namespace Buzzfield.Flowers
                 Flower flower = animating[i];
                 if (Animate(flower, deltaTime))
                     continue;
+                if (IsComplete && flower.Animation == FlowerAnimation.Bloom)
+                {
+                    // It bloomed as the garden finished: its place in the wave comes after its own pop.
+                    flower.Animation = FlowerAnimation.Pulse;
+                    flower.AnimationTime = -PulseWave(flower);
+                    continue;
+                }
                 flower.Animation = FlowerAnimation.None;
                 int last = animating.Count - 1;
                 animating[i] = animating[last];
@@ -191,15 +198,18 @@ namespace Buzzfield.Flowers
 
             // Every flower pulses once the last bloom pop is over, in a wave out from the hive.
             IReadOnlyList<Flower> flowers = flowerManager.Flowers;
-            Vector2 hive = garden.HivePosition;
             for (int i = 0; i < flowers.Count; i++)
             {
                 Flower flower = flowers[i];
-                float delay = settings.BloomDuration + (flower.GardenPosition - hive).magnitude * 0.04f;
-                StartAnimation(flower, FlowerAnimation.Pulse, -delay);
+                // One still blooming finishes that first; Tick then starts its pulse.
+                if (flower.Animation != FlowerAnimation.Bloom)
+                    StartAnimation(flower, FlowerAnimation.Pulse, -settings.BloomDuration - PulseWave(flower));
             }
             OnGardenCompleted?.Invoke();
         }
+
+        /// <summary>Seconds after the last bloom pop at which the wave from the hive reaches the flower.</summary>
+        private float PulseWave(Flower flower) => (flower.GardenPosition - garden.HivePosition).magnitude * 0.04f;
 
         private void StartAnimation(Flower flower, FlowerAnimation animation, float startTime)
         {
