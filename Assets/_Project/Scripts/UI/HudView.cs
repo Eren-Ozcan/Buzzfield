@@ -254,11 +254,9 @@ namespace Buzzfield.UI
                 // Dewdrops are rare: every gain counts up, from what the counter shows now.
                 dewFrom = dewCounting ? ShownDewNow() : shownDew;
                 dewTo = balance;
-                if (!dewCounting)
-                {
-                    dewWait = HoldFresh ? dewHoldNext : 0f;
-                    dewTime = 0f;
-                }
+                // A gain during a count starts a new one from there, after its own crystals land.
+                dewWait = HoldFresh ? dewHoldNext : dewCounting ? dewWait : 0f;
+                dewTime = 0f;
                 dewCounting = true;
                 dewHoldNext = 0f;
                 dewSeconds = FeelMath.CountUpSeconds((double)(dewTo - dewFrom) / dewTo, feedback.CountUpMinSeconds, feedback.CountUpMaxSeconds);

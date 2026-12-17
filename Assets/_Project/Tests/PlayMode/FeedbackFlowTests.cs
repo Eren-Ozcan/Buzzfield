@@ -75,6 +75,59 @@ namespace Buzzfield.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator ButtonThatComesAliveUnderTheFinger_IsNotRefused()
+        {
+            Button button = AddBeeButton();
+            yield return null;
+            Assert.That(button.interactable, Is.False);
+            var pointer = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+            game.Economy.Grant(game.Upgrades.AddBeeCost);
+            yield return null;
+            Assert.That(button.interactable);
+
+            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.That(game.Bees.Count, Is.EqualTo(2), "The purchase went through.");
+            Assert.That(game.FeelCount(FeelEvent.Refused), Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator WigglingBoostButton_DoesNotMoveTheCamera()
+        {
+            Transform camera = Camera.main.transform;
+            yield return null;
+            Vector3 rest = camera.position;
+            RectTransform[] bottom = Hidden<RectTransform[]>(Hidden<CameraFitter>(game, "cameraFitter"), "bottomHud");
+            foreach (RectTransform rect in bottom)
+            {
+                Vector3 scale = rect.localScale;
+                Quaternion turn = rect.localRotation;
+                rect.localScale = scale * 1.2f;
+                rect.localRotation = Quaternion.Euler(0f, 0f, 8f);
+                yield return null;
+                Assert.That(Vector3.Distance(camera.position, rest), Is.LessThan(1e-3f), rect.name);
+                rect.localScale = scale;
+                rect.localRotation = turn;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator SecondDewGain_CountsUpFromTheNumberOnScreen()
+        {
+            TMP_Text label = Hidden<TMP_Text>(Hidden<HudView>(game, "hud"), "dewText");
+            game.Dew.Earn(10);
+            yield return new WaitForSecondsRealtime(feedback.CountUpMinSeconds * 0.5f);
+            game.Dew.Earn(1000);
+            yield return null;
+            yield return null;
+            Assert.That(int.Parse(label.text), Is.LessThan(900), "It must not jump to the end.");
+            yield return new WaitForSecondsRealtime(feedback.CountUpMaxSeconds + 0.5f);
+            Assert.That(game.Dew.Balance, Is.EqualTo(1010));
+            Assert.That(label.text, Is.EqualTo(NumberFormat.Abbreviate(BigNumber.FromDouble(1010))));
+        }
+
+        [UnityTest]
         public IEnumerator HoneyGain_PopsCounter()
         {
             // Past the cooldown from the first deposits of the run.

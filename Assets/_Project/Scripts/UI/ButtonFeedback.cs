@@ -23,6 +23,7 @@ namespace Buzzfield.UI
         private IUiCues cues;
         private bool pressed;
         private bool interactableAtPress;
+        private bool interactableAtRelease;
         private Func<string> refusalReason;
 
         /// <param name="uiCues">Sound and vibration for presses; optional.</param>
@@ -59,6 +60,7 @@ namespace Buzzfield.UI
         {
             // The click that follows may change the button (a purchase greys it out), so decide now.
             interactableAtPress = button.IsInteractable();
+            interactableAtRelease = false;
             if (tweener == null || !interactableAtPress)
                 return;
             cues?.Tap();
@@ -68,6 +70,8 @@ namespace Buzzfield.UI
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            // The button may have come alive under the finger; the click then goes through.
+            interactableAtRelease = button.IsInteractable();
             if (!pressed)
                 return;
             pressed = false;
@@ -76,7 +80,7 @@ namespace Buzzfield.UI
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (!interactableAtPress)
+            if (!interactableAtPress && !interactableAtRelease)
                 Reject();
         }
 

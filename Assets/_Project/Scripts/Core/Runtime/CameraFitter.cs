@@ -126,7 +126,10 @@ namespace Buzzfield.Core
             }
         }
 
-        /// <summary>The rect's lowest and highest point as fractions of the canvas height (0 = bottom edge).</summary>
+        /// <summary>
+        /// The rect's lowest and highest point as fractions of the canvas height (0 = bottom edge), at
+        /// rest: its own scale and turn are left out, or a button's press and wiggle would move the garden.
+        /// </summary>
         private bool TryCanvasSpan(RectTransform rect, out float yMin, out float yMax)
         {
             yMin = 1f;
@@ -143,10 +146,12 @@ namespace Buzzfield.Core
             Rect area = canvasRect.rect;
             if (area.height <= 0f)
                 return false;
-            rect.GetWorldCorners(rectCorners);
+            Transform parent = rect.parent;
+            rect.GetLocalCorners(rectCorners);
+            Vector3 rest = rect.localPosition;
             for (int i = 0; i < rectCorners.Length; i++)
             {
-                float y = (canvasRect.InverseTransformPoint(rectCorners[i]).y - area.yMin) / area.height;
+                float y = (canvasRect.InverseTransformPoint(parent.TransformPoint(rest + rectCorners[i])).y - area.yMin) / area.height;
                 yMin = Mathf.Min(yMin, y);
                 yMax = Mathf.Max(yMax, y);
             }
