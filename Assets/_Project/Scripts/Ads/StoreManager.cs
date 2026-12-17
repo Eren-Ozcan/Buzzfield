@@ -142,7 +142,11 @@ namespace Buzzfield.Ads
 
         public void Tick(float unscaledDeltaTime) => tickable?.Tick(unscaledDeltaTime);
 
-        public void Dispose() => service.DeferredPurchaseCompleted -= HandleDeferredPurchase;
+        public void Dispose()
+        {
+            service.DeferredPurchaseCompleted -= HandleDeferredPurchase;
+            (service as IDisposable)?.Dispose();
+        }
 
         private bool TryGetInfo(string productId, out StoreProductInfo info)
         {

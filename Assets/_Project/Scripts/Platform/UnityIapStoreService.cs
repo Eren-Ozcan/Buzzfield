@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Buzzfield.Ads;
 using UnityEngine;
 using UnityEngine.Purchasing;
@@ -14,7 +15,7 @@ namespace Buzzfield.Platform
     /// remembers the order ids it granted, so the second delivery grants nothing. Owned
     /// non-consumables the store reports at startup are granted too, which restores them after a reinstall.
     /// </summary>
-    public sealed class UnityIapStoreService : GameStore
+    public sealed class UnityIapStoreService : GameStore, IDisposable
     {
         private readonly List<StoreProductInfo> products = new List<StoreProductInfo>();
         private readonly List<string> ownedIds = new List<string>();
@@ -25,6 +26,7 @@ namespace Buzzfield.Platform
         private string purchasingId;
         private Action<PurchaseResult> purchaseDone;
         private Action<IReadOnlyList<string>> restoreDone;
+        private bool disposed;
 
         public bool IsInitialized { get; private set; }
         public bool IsPurchasing => purchasingId != null;
@@ -56,6 +58,8 @@ namespace Buzzfield.Platform
                 return;
             }
 
+            if (disposed)
+                return;
             definitions.Clear();
             for (int i = 0; i < catalog.Count; i++)
             {
@@ -63,6 +67,26 @@ namespace Buzzfield.Platform
                 definitions.Add(new ProductDefinition(catalog[i].id, type));
             }
             controller.FetchProducts(definitions);
+        }
+
+        /// <summary>
+        /// The scene goes away ("Delete my data"). Every controller shares one store underneath, so an
+        /// old one left listening would confirm orders that the new game has not granted yet.
+        /// </summary>
+        public void Dispose()
+        {
+            disposed = true;
+            if (controller == null)
+                return;
+            controller.OnProductsFetched -= HandleProductsFetched;
+            controller.OnProductsFetchFailed -= HandleProductsFetchFailed;
+            controller.OnPurchasePending -= HandlePurchasePending;
+            controller.OnPurchaseFailed -= HandlePurchaseFailed;
+            controller.OnPurchaseDeferred -= HandlePurchaseDeferred;
+            controller.OnPurchasesFetched -= HandlePurchasesFetched;
+            controller.OnPurchasesFetchFailed -= HandlePurchasesFetchFailed;
+            controller.OnStoreConnected -= HandleStoreConnected;
+            controller.OnStoreDisconnected -= HandleStoreDisconnected;
         }
 
         public IReadOnlyList<StoreProductInfo> GetProducts() => products;
@@ -100,8 +124,17 @@ namespace Buzzfield.Platform
 #endif
         }
 
-        /// <summary>The fetch redelivers unfinished orders and reports owned non-consumables.</summary>
-        public void RefreshPurchases() => controller.FetchPurchases();
+        /// <summary>
+        /// The fetch redelivers unfinished orders and reports owned non-consumables. When no product
+        /// ever loaded, the products come first; their arrival fetches the purchases.
+        /// </summary>
+        public void RefreshPurchases()
+        {
+            if (definitions.Count > 0 && !products.Exists(p => p.Available))
+                controller.FetchProducts(definitions);
+            else
+                controller.FetchPurchases();
+        }
 
         /// <summary>Billing came back after a drop: fetch the products again if they never loaded.</summary>
         private void HandleStoreConnected()
@@ -161,7 +194,12 @@ namespace Buzzfield.Platform
         {
             PurchaseStatus status = order.FailureReason == PurchaseFailureReason.UserCancelled
                 ? PurchaseStatus.Cancelled : PurchaseStatus.Failed;
-            Complete(ProductIdOf(order), status, order.Details);
+            string id = ProductIdOf(order);
+            // The store reports some failures on a stand-in product; the running purchase is the one that
+            // failed, and left open it would block the shop until a restart.
+            if (!catalog.Any(p => p.id == id))
+                id = purchasingId;
+            Complete(id, status, order.Details);
         }
 
         /// <summary>Paid with a slow method (cash, parental approval): it arrives later as a pending order.</summary>
