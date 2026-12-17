@@ -112,6 +112,7 @@ namespace Buzzfield.Editor
             holder.anchoredPosition = new Vector2(24f, 466f);
 
             (Button button, _, TMP_Text label) = CreateButton("Button", holder, Vector2.zero, new Vector2(306f, 128f), UiTheme.Ad, UiTheme.TextLight);
+            SetDisabledTint(button, new Color(0.66f, 0.66f, 0.66f, 1f));
             var rect = (RectTransform)button.transform;
             Stretch(rect);
             AddShadow(rect);
@@ -296,9 +297,10 @@ namespace Buzzfield.Editor
             var layout = list.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = SettingsRowSpacing;
             layout.childControlWidth = true;
-            layout.childControlHeight = false;
+            // The rows share the height: without the ad privacy row the others grow into its place.
+            layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
+            layout.childForceExpandHeight = true;
 
             (Button music, TMP_Text musicLabel, TMP_Text musicIcon) = CreateSettingsRow(list, "Music", UiTheme.IconMusic, Strings.MusicOn);
             (Button sound, TMP_Text soundLabel, TMP_Text soundIcon) = CreateSettingsRow(list, "Sound", UiTheme.IconSound, Strings.SoundOn);
@@ -312,7 +314,7 @@ namespace Buzzfield.Editor
             TMP_Text status = CreateText("StatusText", window, new Vector2(0f, -918f - SettingsRowStep), 50f, 34f, FontStyles.Italic, UiTheme.TextSoft);
             status.text = string.Empty;
 
-            (Button delete, _, TMP_Text deleteLabel) = CreateButton("DeleteButton", window, new Vector2(0f, -976f - SettingsRowStep), new Vector2(700f, 124f), UiTheme.Alert, UiTheme.TextLight);
+            (Button delete, Image deleteImage, TMP_Text deleteLabel) = CreateButton("DeleteButton", window, new Vector2(0f, -976f - SettingsRowStep), new Vector2(700f, 124f), UiTheme.Alert, UiTheme.TextLight);
             deleteLabel.fontSizeMax = 36f;
             deleteLabel.text = Strings.DeleteData;
             (Button keep, _, TMP_Text keepLabel) = CreateButton("KeepButton", window, new Vector2(0f, -1112f - SettingsRowStep), new Vector2(520f, 104f), UiTheme.Good);
@@ -333,7 +335,9 @@ namespace Buzzfield.Editor
                 ("musicOnGlyph", UiTheme.IconMusic), ("musicOffGlyph", UiTheme.IconMusicOff),
                 ("soundOnGlyph", UiTheme.IconSound), ("soundOffGlyph", UiTheme.IconSoundOff),
                 ("privacyChoicesButton", privacy), ("restoreButton", restore), ("policyButton", policy), ("statusText", status),
-                ("deleteButton", delete), ("deleteLabel", deleteLabel), ("keepButton", keep), ("versionText", version));
+                ("deleteButton", delete), ("deleteLabel", deleteLabel), ("deleteImage", deleteImage),
+                ("deleteColor", UiTheme.Neutral), ("deleteTextColor", UiTheme.TextDark),
+                ("deleteConfirmColor", UiTheme.Alert), ("deleteConfirmTextColor", UiTheme.TextLight), ("keepButton", keep), ("versionText", version));
             panel.gameObject.SetActive(false);
             return view;
         }

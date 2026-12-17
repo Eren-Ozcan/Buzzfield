@@ -59,8 +59,10 @@ namespace Buzzfield.Editor
             var view = root.gameObject.AddComponent<ShopPanelView>();
             EditorAssets.Set(view, ("openButton", openButton), ("dewButton", dewButton), ("newBadge", newBadge), ("panel", panel.gameObject), ("closeButton", close),
                 ("items", items), ("statusText", status), ("restoreButton", restore), ("privacyButton", privacy), ("dewBalanceText", balance),
-                ("dewTabButton", dewTabButton), ("dewTabImage", dewTabImage), ("boostsTabButton", boostsTabButton), ("boostsTabImage", boostsTabImage),
-                ("dewTab", dewTab), ("boostsTab", boostsTab), ("tabOnColor", UiTheme.Shop), ("tabOffColor", UiTheme.Neutral));
+                ("dewTabButton", dewTabButton), ("dewTabImage", dewTabImage), ("dewTabLabel", dewTabLabel),
+                ("boostsTabButton", boostsTabButton), ("boostsTabImage", boostsTabImage), ("boostsTabLabel", boostsTabLabel),
+                ("dewTab", dewTab), ("boostsTab", boostsTab), ("tabOnColor", UiTheme.Shop), ("tabOffColor", UiTheme.Neutral),
+                ("tabOnTextColor", UiTheme.TextLight), ("tabOffTextColor", UiTheme.TextDark));
             boostsTab.gameObject.SetActive(false);
             panel.gameObject.SetActive(false);
             return view;
@@ -135,7 +137,7 @@ namespace Buzzfield.Editor
 
             var items = new ShopItemView[catalog.Products.Count];
             for (int i = 0; i < items.Length; i++)
-                items[i] = CreateShopItem(content, catalog.Products[i]);
+                items[i] = CreateShopItem(content, catalog.Products[i], PackRank(catalog, catalog.Products[i]));
 
             RectTransform footer = CreateRect("RestoreRow", content);
             footer.sizeDelta = new Vector2(0f, 130f);
@@ -144,11 +146,23 @@ namespace Buzzfield.Editor
             return (area.gameObject, items, restore);
         }
 
+        /// <summary>How many packs give fewer Dewdrops than this one.</summary>
+        static int PackRank(StoreCatalog catalog, StoreProduct product)
+        {
+            int rank = 0;
+            foreach (StoreProduct other in catalog.Products)
+            {
+                if (other.dewGrant > 0 && other.dewGrant < product.dewGrant)
+                    rank++;
+            }
+            return rank;
+        }
+
         /// <summary>
-        /// Product row: a crystal for products that give Dewdrops, name and description on the
-        /// left, buy button with the price on the right.
+        /// Product row: a crystal for products that give Dewdrops (larger for a larger pack), name
+        /// and description on the left, buy button with the price on the right.
         /// </summary>
-        static ShopItemView CreateShopItem(Transform list, StoreProduct product)
+        static ShopItemView CreateShopItem(Transform list, StoreProduct product, int packRank)
         {
             RectTransform row = CreateRect(product.id, list);
             row.sizeDelta = new Vector2(0f, ShopRowHeight);
@@ -159,7 +173,8 @@ namespace Buzzfield.Editor
             if (product.dewGrant > 0)
             {
                 RectTransform icon = CreateRect("Icon", row);
-                PlaceLeft(icon, 20f, 116f);
+                float iconSize = Mathf.Min(68f + packRank * 16f, 132f);
+                PlaceLeft(icon, 12f + (132f - iconSize) * 0.5f, iconSize);
                 AddImage(icon, UiAssets.DewIcon(), Color.white, false).preserveAspect = true;
                 textLeft = 150f;
             }
@@ -258,6 +273,7 @@ namespace Buzzfield.Editor
             }
 
             (Button buy, Image buyImage, TMP_Text cost) = CreateButton("BuyButton", row, Vector2.zero, new Vector2(buttonWidth, 112f), UiTheme.Dew, UiTheme.TextLight);
+            SetDisabledTint(buy, Color.white);
             var buyRect = (RectTransform)buy.transform;
             buyRect.anchorMin = buyRect.anchorMax = new Vector2(1f, 0.5f);
             buyRect.pivot = new Vector2(1f, 0.5f);
@@ -274,7 +290,8 @@ namespace Buzzfield.Editor
             var view = row.gameObject.AddComponent<DewOfferRowView>();
             EditorAssets.Set(view, ("offerIndex", index), ("titleText", title), ("bodyText", body),
                 ("buyButton", buy), ("feedback", AddButtonFeedback(buy)), ("buyImage", buyImage), ("costText", cost), ("costIcon", icon.gameObject), ("costInset", costInset),
-                ("buyColor", UiTheme.Dew), ("confirmColor", UiTheme.Good), ("disabledColor", UiTheme.Disabled));
+                ("buyColor", UiTheme.Dew), ("confirmColor", UiTheme.Good), ("disabledColor", UiTheme.Disabled),
+                ("costColor", UiTheme.TextLight), ("disabledCostColor", UiTheme.TextSoft));
             return view;
         }
 
@@ -284,11 +301,13 @@ namespace Buzzfield.Editor
             RectTransform holder = CreateRect("DewBoostChip", root);
             holder.anchorMin = holder.anchorMax = new Vector2(1f, 1f);
             holder.pivot = new Vector2(1f, 1f);
-            holder.sizeDelta = new Vector2(250f, 84f);
-            holder.anchoredPosition = new Vector2(-24f, UnderBarY - GearSize - 16f);
+            holder.sizeDelta = new Vector2(306f, 84f);
+            holder.anchoredPosition = new Vector2(-24f, UnderBarY - GearSize - 30f);
 
             // The view hides the chip, so its shadow lives inside it.
             RectTransform chip = CreateRect("Chip", holder);
+            // Pops in from its right end, so the overshoot never leaves the screen.
+            chip.pivot = new Vector2(1f, 0.5f);
             Stretch(chip);
             RectTransform face = CreateRect("Face", chip);
             Stretch(face);
@@ -308,6 +327,7 @@ namespace Buzzfield.Editor
             label.fontSharedMaterial = outlinedText;
             label.verticalAlignment = VerticalAlignmentOptions.Middle;
             AutoSize(label, 22f);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.text = string.Format(Strings.BoostChipFormat, "3", "29m");
             chip.gameObject.SetActive(false);
 

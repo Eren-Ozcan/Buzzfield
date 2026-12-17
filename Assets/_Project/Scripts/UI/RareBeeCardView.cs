@@ -44,6 +44,9 @@ namespace Buzzfield.UI
         [SerializeField] private Color freeColor = new Color(0.49f, 0.77f, 0.35f);
         [SerializeField] private Color disabledColor = new Color(0.84f, 0.8f, 0.73f);
         [SerializeField] private Color maxedColor = new Color(0.49f, 0.77f, 0.35f);
+        [SerializeField] private Color costColor = new Color(1f, 0.97f, 0.9f);
+        [Tooltip("Label on the pale disabled button.")]
+        [SerializeField] private Color disabledCostColor = new Color(0.46f, 0.34f, 0.23f);
         [Tooltip("Portrait tint of a species the player has not reached: a dark silhouette.")]
         [SerializeField] private Color lockedTint = new Color(0.25f, 0.17f, 0.08f, 0.55f);
 
@@ -96,6 +99,7 @@ namespace Buzzfield.UI
                 State.Maxed => maxedColor,
                 _ => disabledColor,
             };
+            costText.color = state == State.Locked || state == State.TooExpensive ? disabledCostColor : costColor;
             icon.color = state == State.Locked ? lockedTint : Color.white;
         }
 

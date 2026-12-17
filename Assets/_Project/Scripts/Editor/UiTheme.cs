@@ -20,6 +20,8 @@ namespace Buzzfield.Editor
         // Text
         public static readonly Color TextDark = Hex(0x4A2C0E);
         public static readonly Color TextSoft = Hex(0x76563A);
+        /// <summary>Small text that must also read on a dimmed card.</summary>
+        public static readonly Color TextMid = Hex(0x5E4228);
         public static readonly Color TextLight = Hex(0xFFF8E6);
         public static readonly Color Honey = Hex(0xFFC233);
 

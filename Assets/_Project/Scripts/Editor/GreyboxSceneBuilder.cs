@@ -89,6 +89,7 @@ namespace Buzzfield.Editor
             LoadTheme();
             CanvasViews ui = CreateCanvas(queenSettings.Abilities.Count, storeCatalog, dewSettings, rareBeeSettings);
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            RoundPills();
             EditorAssets.SetList(fitter, "topHud", ui.TopHud);
             EditorAssets.SetList(fitter, "bottomHud", ui.BottomHud);
 
@@ -266,7 +267,7 @@ namespace Buzzfield.Editor
 
             (TMP_Text honey, TMP_Text rate, RectTransform honeyPill) = CreateHoneyCounter(topBar);
             (GameObject dewPill, TMP_Text dewText, Button dewButton) = CreateDewCounter(topBar);
-            (Button queenButton, GameObject readyBadge) = CreateCornerButton("QueenButton", topBar, true, UiTheme.Royal, UiTheme.IconCrown, Strings.QueenButton, "ReadyBadge", UiTheme.Good);
+            (Button queenButton, GameObject readyBadge) = CreateCornerButton("QueenButton", topBar, true, UiTheme.Royal, UiTheme.IconCrown, Strings.QueenButton, "ReadyBadge", UiTheme.Alert);
             (Button shopButton, GameObject shopBadge) = CreateCornerButton("ShopButton", topBar, false, UiTheme.Shop, UiTheme.IconShop, Strings.ShopButton, "NewBadge", UiTheme.Alert);
             (TMP_Text bloom, RectTransform bloomFill) = CreateBloomBar(topBar);
 
@@ -336,6 +337,15 @@ namespace Buzzfield.Editor
             honeyRect.offsetMax = new Vector2(-34f, 0f);
             honey.verticalAlignment = VerticalAlignmentOptions.Middle;
             AutoSize(honey, 40f);
+
+            // A dark pill keeps the small number readable on any ground, dry or in bloom.
+            RectTransform ratePill = CreateRect("RatePill", topBar);
+            ratePill.anchorMin = new Vector2(0f, 1f);
+            ratePill.anchorMax = new Vector2(1f, 1f);
+            ratePill.pivot = new Vector2(0.5f, 1f);
+            ratePill.offsetMin = new Vector2(CounterRowInset + 90f, -188f);
+            ratePill.offsetMax = new Vector2(-(CounterRowInset + DewPillWidth + CounterGap + 90f), -142f);
+            AddImage(ratePill, pillSprite, UiTheme.BarTrack, false);
 
             // Under the honey pill, so it lines up with it rather than the screen.
             TMP_Text rate = CreateText("RateText", topBar, new Vector2(0f, -140f), 48f, 36f, FontStyles.Normal, UiTheme.TextLight);
@@ -504,6 +514,8 @@ namespace Buzzfield.Editor
             rect.pivot = Vector2.zero;
             rect.anchoredPosition = new Vector2(24f, 318f);
             AddShadow(rect);
+            // It floats over the garden: solid while no ad is ready too, only darker.
+            SetDisabledTint(button, new Color(0.66f, 0.66f, 0.66f, 1f));
             ((RectTransform)label.transform).offsetMin = new Vector2(88f, ButtonLip);
             label.fontSizeMax = 34f;
             label.text = string.Format(Strings.RewardedBoostOfferFormat, "2", "5m");
@@ -545,6 +557,7 @@ namespace Buzzfield.Editor
 
             TMP_Text cap = CreateText("CapText", window, new Vector2(0f, -462f), 60f, 36f, FontStyles.Italic, UiTheme.TextSoft);
             (Button ad, _, TMP_Text adLabel) = CreateButton("AdButton", window, new Vector2(0f, -560f), new Vector2(560f, 150f), UiTheme.Ad, UiTheme.TextLight);
+            SetDisabledTint(ad, new Color(0.66f, 0.66f, 0.66f, 1f));
             adLabel.text = string.Format(Strings.OfflineAdOfferFormat, "3");
             (Button collect, _, TMP_Text collectLabel) = CreateButton("CollectButton", window, new Vector2(0f, -752f), new Vector2(440f, 136f), UiTheme.Primary);
             collectLabel.text = Strings.Collect;
@@ -894,12 +907,14 @@ namespace Buzzfield.Editor
             Image image = AddImage(rect, buttonSprite, UiTheme.Cream, true);
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
+            // The view picks its own colours; the default half-transparent tint let the wood through and hid the text.
+            SetDisabledTint(button, Color.white);
 
             Graphic icon;
             if (iconSprite != null)
             {
                 RectTransform iconRect = CreateRect("Icon", rect);
-                PlaceTop(iconRect, 0f, 112f);
+                PlaceTop(iconRect, 2f, 100f);
                 Image iconImage = AddImage(iconRect, iconSprite, Color.white, false);
                 iconImage.preserveAspect = true;
                 icon = iconImage;
@@ -912,7 +927,7 @@ namespace Buzzfield.Editor
             }
 
             TMP_Text title = CreateText("Title", rect, new Vector2(0f, -104f), 38f, 31f, FontStyles.Normal, UiTheme.TextDark);
-            TMP_Text detail = CreateText("Detail", rect, new Vector2(0f, -140f), 32f, 27f, FontStyles.Normal, UiTheme.TextSoft);
+            TMP_Text detail = CreateText("Detail", rect, new Vector2(0f, -140f), 32f, 27f, FontStyles.Normal, UiTheme.TextMid);
             foreach (TMP_Text text in new[] { title, detail })
             {
                 // Narrow cards: keep the side margin small and let long words shrink.
@@ -941,9 +956,17 @@ namespace Buzzfield.Editor
             EditorAssets.Set(view, ("button", button), ("feedback", AddButtonFeedback(button)), ("background", image),
                 ("titleText", title), ("detailText", detail), ("costText", cost),
                 ("enabledColor", UiTheme.Cream), ("disabledColor", UiTheme.Disabled),
-                ("costBackground", pillImage), ("costEnabledColor", UiTheme.Primary), ("costDisabledColor", UiTheme.Neutral),
-                ("icon", icon));
+                ("costBackground", pillImage), ("costEnabledColor", UiTheme.Primary), ("costDisabledColor", UiTheme.CreamShade),
+                ("icon", icon), ("disabledIconAlpha", 0.6f));
             return view;
+        }
+
+        /// <summary>What a button's own colour is multiplied by while it cannot be pressed.</summary>
+        static void SetDisabledTint(Button button, Color tint)
+        {
+            ColorBlock colors = button.colors;
+            colors.disabledColor = tint;
+            button.colors = colors;
         }
 
         static TMP_Text CreateText(string name, Transform parent, Vector2 position, float height, float fontSize, FontStyles style, Color color)
@@ -980,6 +1003,21 @@ namespace Buzzfield.Editor
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.raycastTarget = false;
             return text;
+        }
+
+        /// <summary>
+        /// Gives every pill lower than its sprite's caps round ends. Slicing alone squeezes the caps
+        /// in height only, which leaves pointed, lens-shaped ends.
+        /// </summary>
+        static void RoundPills()
+        {
+            float capHeight = (pillSprite.border.y + pillSprite.border.w) * 100f / pillSprite.pixelsPerUnit;
+            foreach (Image image in Object.FindObjectsByType<Image>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                float height = image.rectTransform.rect.height;
+                if (image.sprite == pillSprite && height > 0f && height < capHeight)
+                    image.pixelsPerUnitMultiplier = capHeight / height;
+            }
         }
 
         static Image AddImage(RectTransform rect, Sprite sprite, Color color, bool raycast)

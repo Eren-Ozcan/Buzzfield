@@ -33,6 +33,9 @@ namespace Buzzfield.UI
         [SerializeField] private Color buyColor = new Color(0.18f, 0.71f, 0.78f);
         [SerializeField] private Color confirmColor = new Color(0.49f, 0.77f, 0.35f);
         [SerializeField] private Color disabledColor = new Color(0.84f, 0.8f, 0.73f);
+        [SerializeField] private Color costColor = new Color(1f, 0.97f, 0.9f);
+        [Tooltip("Label on the pale disabled button.")]
+        [SerializeField] private Color disabledCostColor = new Color(0.46f, 0.34f, 0.23f);
 
         private Action<int> press;
         private State? shownState;
@@ -91,6 +94,7 @@ namespace Buzzfield.UI
             costIcon.SetActive(!confirming);
             RectTransform costRect = costText.rectTransform;
             costRect.offsetMin = new Vector2(confirming ? 0f : costInset, costRect.offsetMin.y);
+            costText.color = state == State.TooExpensive ? disabledCostColor : costColor;
             costText.text = confirming ? confirmLabel : costLabel;
             buyImage.color = state == State.Confirming ? confirmColor : state == State.Buyable ? buyColor : disabledColor;
         }

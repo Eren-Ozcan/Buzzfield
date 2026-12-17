@@ -45,12 +45,16 @@ namespace Buzzfield.UI
         [Header("Tabs")]
         [SerializeField] private Button dewTabButton;
         [SerializeField] private Image dewTabImage;
+        [SerializeField] private TMP_Text dewTabLabel;
         [SerializeField] private Button boostsTabButton;
         [SerializeField] private Image boostsTabImage;
+        [SerializeField] private TMP_Text boostsTabLabel;
         [SerializeField] private GameObject dewTab;
         [SerializeField] private DewBoostsTabView boostsTab;
         [SerializeField] private Color tabOnColor = new Color(0.3f, 0.75f, 0.6f);
         [SerializeField] private Color tabOffColor = new Color(0.79f, 0.73f, 0.63f);
+        [SerializeField] private Color tabOnTextColor = new Color(1f, 0.97f, 0.9f);
+        [SerializeField] private Color tabOffTextColor = new Color(0.29f, 0.17f, 0.05f);
 
         private StoreManager store;
         private Tweener tweener;
@@ -143,6 +147,8 @@ namespace Buzzfield.UI
             boostsTab.gameObject.SetActive(boosts);
             dewTabImage.color = boosts ? tabOffColor : tabOnColor;
             boostsTabImage.color = boosts ? tabOnColor : tabOffColor;
+            dewTabLabel.color = boosts ? tabOffTextColor : tabOnTextColor;
+            boostsTabLabel.color = boosts ? tabOnTextColor : tabOffTextColor;
             if (boosts)
                 boostsTab.OnShown();
             else

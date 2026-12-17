@@ -44,6 +44,13 @@ namespace Buzzfield.UI
         [Header("Delete my data")]
         [SerializeField] private Button deleteButton;
         [SerializeField] private TMP_Text deleteLabel;
+        [SerializeField] private Image deleteImage;
+        [Tooltip("Quiet until the first tap, so a rarely used button is not the loudest thing in the panel.")]
+        [SerializeField] private Color deleteColor = new Color(0.79f, 0.73f, 0.63f);
+        [SerializeField] private Color deleteTextColor = new Color(0.29f, 0.17f, 0.05f);
+        [Tooltip("The second tap deletes everything: warning red.")]
+        [SerializeField] private Color deleteConfirmColor = new Color(0.95f, 0.33f, 0.36f);
+        [SerializeField] private Color deleteConfirmTextColor = Color.white;
         [SerializeField] private Button keepButton;
         [SerializeField] private TMP_Text versionText;
 
@@ -190,6 +197,8 @@ namespace Buzzfield.UI
         private void SetConfirming(bool value)
         {
             confirming = value;
+            deleteImage.color = value ? deleteConfirmColor : deleteColor;
+            deleteLabel.color = value ? deleteConfirmTextColor : deleteTextColor;
             deleteLabel.text = value ? Strings.DeleteDataConfirm : Strings.DeleteData;
             keepButton.gameObject.SetActive(value);
         }

@@ -186,6 +186,7 @@ namespace Buzzfield.Editor
             level.alignment = TextAlignmentOptions.TopRight;
 
             (Button buy, Image buyImage, TMP_Text cost) = CreateButton("BuyButton", card, Vector2.zero, new Vector2(buttonWidth, 104f), UiTheme.Dew, UiTheme.TextLight);
+            SetDisabledTint(buy, Color.white);
             var buyRect = (RectTransform)buy.transform;
             buyRect.anchorMin = buyRect.anchorMax = new Vector2(1f, 0.5f);
             buyRect.pivot = new Vector2(1f, 0.5f);
@@ -204,7 +205,8 @@ namespace Buzzfield.Editor
                 ("buyButton", buy), ("feedback", AddButtonFeedback(buy)), ("buyImage", buyImage), ("costText", cost),
                 ("costIcon", costIcon.gameObject), ("costInset", costInset),
                 ("buyColor", UiTheme.Dew), ("confirmColor", UiTheme.Good), ("freeColor", UiTheme.Good),
-                ("disabledColor", UiTheme.Disabled), ("maxedColor", UiTheme.Good));
+                ("disabledColor", UiTheme.Disabled), ("maxedColor", UiTheme.Good),
+                ("costColor", UiTheme.TextLight), ("disabledCostColor", UiTheme.TextSoft));
             return view;
         }
 
