@@ -85,8 +85,12 @@ namespace Buzzfield.Game
             ads.TickInterstitial(unscaledDeltaTime, IsScreenFree(), stats.playSeconds, prestige.MovesMade);
         }
 
+        /// <summary>The ad is gone: sound comes back before the reward plays, not a frame after it.</summary>
+        private void ResumeSound() => sound.SetPaused(ads.IsShowing);
+
         private void HandleBoostAdDone(bool rewarded)
         {
+            ResumeSound();
             if (rewarded)
             {
                 boosts.StartRewardedHoney(UtcNow());
@@ -99,6 +103,7 @@ namespace Buzzfield.Game
 
         private void HandleOfflineAdDone(bool rewarded)
         {
+            ResumeSound();
             BigNumber amount = offlineAdBase;
             if (rewarded && !amount.IsZero)
             {

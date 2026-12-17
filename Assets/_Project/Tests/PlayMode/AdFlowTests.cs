@@ -91,7 +91,10 @@ namespace Buzzfield.Tests.PlayMode
             yield return WaitForAd();
             Assert.That(game.TryWatchBoostAd());
             Assert.That(game.Ads.IsShowing);
+            // A frame under the ad mutes the game; the reward must still be heard.
+            yield return null;
             yield return WaitForAdClosed();
+            Assert.That(game.Sound.PlayedCount(Buzzfield.Audio.Sfx.Reward), Is.EqualTo(1));
 
             double now = GameClock.DeviceUtc;
             Assert.That(game.Boosts.IsRewardedHoneyActive(now));
