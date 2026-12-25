@@ -11,7 +11,7 @@ Ad placement rules: `C:\Projects\pictures\ADS_POLICY.md`.
 | Step | State |
 | --- | --- |
 | Upload key (`android-keystore/`, backup in studio-private) | done 2026-09-29, SHA-1 `D8:AA:D7:2C:56:5C:8C:56:7D:AE:45:92:99:D4:F0:BC:FA:19:74:07` |
-| Release AAB (`Buzzfield > Android > Build Release AAB`) | built 2026-11-24: `Buzzfield-0.1.0-1.aab` (version 0.1.0, code 1, 50.9 MB), signed with the upload key (SHA-1 `D8:AA:...:07`); built 2026-12-01: `Buzzfield-0.1.0-2.aab` (code 2, 82.2 MB with native symbols inside, 51.9 MB download); built 2026-12-23: `Buzzfield-0.1.1-3.aab` (version 0.1.1, code 3, 82.1 MB, target API 36), sent to the closed test (Alpha) the same day |
+| Release AAB (`Buzzfield > Android > Build Release AAB`) | built 2026-11-24: `Buzzfield-0.1.0-1.aab` (version 0.1.0, code 1, 50.9 MB), signed with the upload key (SHA-1 `D8:AA:...:07`); built 2026-12-01: `Buzzfield-0.1.0-2.aab` (code 2, 82.2 MB with native symbols inside, 51.9 MB download); built 2026-12-23: `Buzzfield-0.1.1-3.aab` (version 0.1.1, code 3, 82.1 MB, target API 36), sent to the closed test (Alpha) the same day; built 2026-12-25: `Buzzfield-0.1.2-4.aab` (version 0.1.2, code 4, 82.1 MB), sent to the closed test the same day at 03:52 |
 | AdMob app, rewarded + interstitial units, 2/hour cap on the interstitial | done 2026-09-29 |
 | AdMob GDPR message "Buzzfield - AB tuzugu mesaji" (en; consent, manage options and do not consent buttons, all countries; app privacy URL `https://yilkgames.com/privacy-policy/`) | published 2026-11-24 |
 | Firebase project `buzzfield-bloom-idle`, Android app, upload + debug SHA-1 | done 2026-09-29 |
